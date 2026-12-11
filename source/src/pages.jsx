@@ -4,11 +4,16 @@ import {
   EMAIL_RE, aria, inputCls, useForm,
 } from './ui.jsx'
 import {
-  ALUMNI, CHAPTERS, DUES, FAQS, LEADER_TASKS, NATIONAL_GUIDANCE, NATIONAL_LEADERS, OPPORTUNITIES, PREVIEW_CARDS, REPORT_FIELDS,
+  CLIENT_AGREEMENT_URL, ENGAGEMENT_SAMPLES_URL, GIVEBUTTER_URL, ALUMNI, CHAPTERS, DUES, FAQS, LEADER_TASKS, NATIONAL_GUIDANCE, NATIONAL_LEADERS, OPPORTUNITIES, PREVIEW_CARDS, REPORT_FIELDS,
   RESOURCES, RESOURCE_FORMATS, RESOURCE_TOPICS, ROLES, SOCIAL, STEPS, SUPPORT_TOPICS, TRAINING, TRAINING_TOPICS,
 } from './data.js'
 
 const Arrow = () => <span aria-hidden="true">→</span>
+function ExtLink({ href, label, soon }) {
+  return href
+    ? <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-navy underline underline-offset-4">{label}<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+    : <span className="text-sm text-slate-600">{soon || 'Link coming soon.'}</span>
+}
 const visibleTo = (role) => (r) => r.audience === 'all' || role === 'leader'
 
 /* ───────── Public landing ───────── */
@@ -442,10 +447,13 @@ export function LeadershipTools({ leader }) {
         <ul className="mt-4 space-y-2">
           {LEADER_TASKS.map((t) => (
             <li key={t.id}>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-white px-4 py-3 hover:ring-1 hover:ring-navy">
-                <input type="checkbox" className="mt-1.5 h-5 w-5 accent-[#232D63]" checked={!!leader.done[t.id]} onChange={() => leader.toggle(t.id)} />
-                <span><span className="font-semibold">{t.title}</span><span className="block text-sm text-slate-600">{t.note}</span></span>
-              </label>
+              <div className="rounded-xl bg-white px-4 py-3 hover:ring-1 hover:ring-navy">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input type="checkbox" className="mt-1.5 h-5 w-5 accent-[#232D63]" checked={!!leader.done[t.id]} onChange={() => leader.toggle(t.id)} />
+                  <span><span className="font-semibold">{t.title}</span><span className="block text-sm text-slate-600">{t.note}</span></span>
+                </label>
+                {t.link && <p className="mt-2 pl-8"><ExtLink href={CLIENT_AGREEMENT_URL} label={t.link.label} soon="Client DocuSign link coming soon." /></p>}
+              </div>
             </li>
           ))}
         </ul>
@@ -460,10 +468,10 @@ export function LeadershipTools({ leader }) {
           </div>
           <div className="rounded-2xl border border-slate-200 p-6">
             <h3 className="font-serif text-xl italic font-semibold text-navy">Clients</h3>
-            <p className="mt-2 text-slate-700">Each client signs the <strong>Service Agreement</strong>, and optionally an <strong>NDA</strong>. Leadership sends them by DocuSign.</p>
+            <p className="mt-2 text-slate-700">Each client signs the <strong>Service Agreement</strong>, and optionally an <strong>NDA</strong>, through a DocuSign link. Open it from the checklist above, share it with the client, then check the box when they have signed.</p>
           </div>
         </div>
-        <p className="mt-4 text-sm text-slate-600">The hub only explains these steps. Forms are signed in DocuSign, not on this site, because clients are not hub members.</p>
+        <p className="mt-4 text-sm text-slate-600">Forms are signed in DocuSign, not on this site. The checkbox only reminds you on this device that the step is done.</p>
       </section>
 
       <section aria-labelledby="ld-report" className="max-w-2xl">
@@ -606,7 +614,7 @@ export function Dues({ go }) {
   return (
     <div className="space-y-10">
       <PageHeader eyebrow="Membership" title="Dues" intro="Dues are set by each chapter. Choose your chapter to see what applies to you." />
-      <SampleNote>The payment process has not been confirmed, so details below are placeholders. Payments cannot be made or tracked in this prototype.</SampleNote>
+      <SampleNote>Amounts and dates are placeholders for each chapter to confirm. Payments cannot be made or tracked in this prototype.</SampleNote>
       <div className="max-w-md">
         <Field label="Your chapter" id="du-ch">
           <select id="du-ch" value={ch} onChange={(e) => setCh(e.target.value)} className={inputCls()}>{CHAPTERS.map((c) => <option key={c.id} value={c.id}>{c.name} (sample)</option>)}</select>
@@ -618,10 +626,14 @@ export function Dues({ go }) {
         <dl className="mt-4 divide-y divide-slate-200">{DUES.chapterFacts.map(Row)}</dl>
         <p className="mt-6 text-xs font-bold uppercase tracking-widest text-navy">How to pay · national</p>
         <dl className="mt-2 divide-y divide-slate-200">{DUES.paymentFacts.map(Row)}</dl>
-        <div role="status" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-          <p className="font-semibold">Payment instructions coming soon</p>
-          <p className="mt-1 text-sm">Until they are announced, ask your chapter leadership how dues are paid.</p>
-        </div>
+        {GIVEBUTTER_URL ? (
+          <Button href={GIVEBUTTER_URL} target="_blank" rel="noreferrer" className="mt-5">Pay dues on Givebutter<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
+        ) : (
+          <div role="status" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <p className="font-semibold">Payment link coming soon</p>
+            <p className="mt-1 text-sm">Dues are paid through Givebutter. The link has not been added yet, so ask your chapter leadership for it.</p>
+          </div>
+        )}
         <Button variant="secondary" className="mt-5" onClick={() => go('chapter')}>Find your chapter’s contacts <Arrow /></Button>
       </section>
       <section aria-labelledby="du-f">
@@ -644,13 +656,13 @@ export function Chapter() {
     ['Chapter information', [['Chapter', c.name], ['Affiliated school', c.school], ['Chapter website', c.website]]],
     ['Chapter Advisor', [['Name and contact', c.advisor]]],
     ['Chapter leadership', [['Names and contact', c.leadership]]],
-    ['Engagement samples', [['Examples of past deliverables', c.samples]]],
+    ['Engagement samples', [['Examples of past deliverables', { link: ENGAGEMENT_SAMPLES_URL }]]],
     ['Chapter resources', [['Communication channels', c.channels], ['Local resources', c.local]]],
   ]
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="Look up any CYC chapter, including your own, to find its website and who to contact." />
-      <SampleNote>These chapter records are samples. Bracketed details are placeholders until each chapter verifies them. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
+      <SampleNote>These chapter records are samples. Bracketed details are placeholders until each chapter verifies them. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
       <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
         <div>
           <Field label="Search chapters" id="ch-q"><input id="ch-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chapter or school name" className={inputCls()} /></Field>
@@ -675,7 +687,7 @@ export function Chapter() {
               <div key={title} className="mt-6">
                 <h3 className="text-sm font-bold uppercase tracking-widest text-navy">{title}</h3>
                 <dl className="mt-1 divide-y divide-slate-200">
-                  {rows.map(([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr]"><dt className="font-semibold text-ink">{k}</dt><dd className="text-slate-700">{v}</dd></div>)}
+                  {rows.map(([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr]"><dt className="font-semibold text-ink">{k}</dt><dd className="text-slate-700">{typeof v === 'object' ? <ExtLink href={v.link} label="Open shared engagement samples (Google Drive)" /> : v}</dd></div>)}
                 </dl>
               </div>
             ))}

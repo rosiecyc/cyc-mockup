@@ -44,9 +44,10 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 - [x] CYC Resources spreadsheet: confirmed for all members. Still confirm its Google sharing settings match.
 - [ ] Create a dedicated Google Drive that consolidates website resources? (Confirm with Kara.)
 - [ ] Which existing resources need updating, and how should they be categorized (keep vs. recreate)? Update the CYC New Chapter Guidebook links first.
-- [ ] Can chapter engagement slides be shared across chapters? (Confirm with Kara.)
-- [ ] Are dues paid through the website or Venmo? What should the payment note include?
-- [ ] Process for Volunteer Agreements (BAs) and Service Agreement/NDA (clients): information only, or in-hub?
+- [x] Engagement slides can be shared across chapters (confirmed). Linked from Find a CYC Chapter to one shared Drive folder. Confirm its sharing settings, since the page is public.
+- [x] Dues are paid through Givebutter (confirmed). Still needed: the Givebutter link (`GIVEBUTTER_URL` in `src/data.js`) and each chapter's amount and due date.
+- [x] Client Service Agreement/NDA: link out to DocuSign, then a checkbox when done (built on Leadership Tools). Still needed: the client DocuSign link (`CLIENT_AGREEMENT_URL` in `src/data.js`). BAs still receive the Volunteer Agreement from Chapter Leadership by DocuSign.
+- [ ] Under review with National Ops: the overall process and the remaining open items above.
 - [ ] Correct destination pages for Chapters, Leadership, Podcast, Donate.
 - [ ] Should members be able to contact members of other chapters through the hub?
 - [ ] Alumni mentors: who approves listings, what details are shown, how are they removed?

@@ -8,6 +8,11 @@
 // update documents without changing this site.
 // ─────────────────────────────────────────────────────────────
 
+// Links to fill in as CYC provides them (null shows a "coming soon" state).
+export const GIVEBUTTER_URL = null            // dues payment page
+export const CLIENT_AGREEMENT_URL = null      // DocuSign link for the client Service Agreement / NDA
+export const ENGAGEMENT_SAMPLES_URL = 'https://drive.google.com/drive/folders/1veYoeL2uIPJbSznwrALnKdM54zoEh2Hx?usp=drive_link'
+
 export const PUBLIC_SITE = 'https://consultyourcommunity.org/'
 
 // Each link needs its real destination confirmed with the web owner.
@@ -57,6 +62,7 @@ export const STEPS = [
     process: [
       'Your Chapter Leadership sends the Volunteer Agreement to you by DocuSign.',
       'Open the DocuSign email, review the agreement, and sign it.',
+      'When you have signed, check the box at the bottom of this step.',
       'Haven’t received it? Ask your Chapter Leadership to resend it.',
     ],
     resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'This hub explains the step. The form itself is sent and signed in DocuSign, not on this site. Whether the hub should also link to a sample copy is still to be decided.' },
@@ -98,7 +104,7 @@ export const LEADER_TASKS = [
   { id: 'l-advisor', title: 'Check in with your Chapter Advisor', note: 'Frequency to be confirmed by CYC.' },
   { id: 'l-congress', title: 'Participate in Congress calls', note: 'Call schedule to be provided by CYC.' },
   { id: 'l-agreements', title: 'Send Volunteer Agreements to new Business Analysts', note: 'Sent by DocuSign.' },
-  { id: 'l-client', title: 'Send the Service Agreement (and optional NDA) to each new client', note: 'Sent by DocuSign. Clients do not complete these in the hub.' },
+  { id: 'l-client', title: 'Have each new client sign the Service Agreement (and optional NDA)', note: 'Open the client DocuSign link, share it with the client, then check this box once they have signed.', link: { label: 'Open client agreement (DocuSign)', key: 'client' } },
   { id: 'l-deliverables', title: 'Submit engagement deliverables', note: 'Submission method and deadlines to be confirmed.' },
   { id: 'l-report', title: 'Complete the chapter data report', note: 'Use the form below once its questions are confirmed.' },
 ]
@@ -238,7 +244,7 @@ export const CHAPTERS = [
   advisor: '[Chapter Advisor name and contact — to be verified]',
   leadership: '[Chapter leadership names and contact — to be verified]',
   channels: '[Communication channels — to be provided by the chapter]',
-  samples: '[Engagement samples — pending approval to share across chapters]',
+  samples: 'shared',
   local: '[Chapter resources, if applicable — to be provided by the chapter]',
 }))
 
@@ -255,11 +261,12 @@ export const DUES = {
     ['Due date', '[Set by your chapter — to be confirmed]'],
   ],
   paymentFacts: [
-    ['How to pay', '[Payment platform — to be confirmed by CYC]'],
-    ['Include with your payment', 'Your name and your chapter (proposed)'],
+    ['How to pay', 'Online through Givebutter'],
+    ['Include with your payment', 'Your name and your chapter'],
   ],
   faqs: [
     { q: 'Do all members pay dues?', a: 'Dues are set by each chapter, so the answer depends on your chapter. Select your chapter above to see its details once they have been provided.' },
+    { q: 'How do I pay?', a: 'Dues are paid online through Givebutter. Enter your name and your chapter when you pay so your payment can be matched to you.' },
     { q: 'Is there help if dues are a hardship?', a: 'Ask your chapter leadership. Whether a hardship process exists is decided by your chapter.' },
   ],
 }
