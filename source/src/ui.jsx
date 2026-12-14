@@ -193,3 +193,39 @@ export function useChecklist(key, ids) {
     total: ids.length,
   }
 }
+
+export function Photo({ src, alt, className = '', ratio = 'aspect-[3/2]', pos = 'object-center' }) {
+  return (
+    <div className={`overflow-hidden rounded-3xl bg-navy-50 ${ratio} ${className}`}>
+      <img src={src} alt={alt} loading="lazy" className={`h-full w-full object-cover ${pos}`} />
+    </div>
+  )
+}
+
+export function ExtLink({ href, label, soon }) {
+  return href
+    ? <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-navy underline underline-offset-4">{label}<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+    : <span className="text-sm text-slate-600">{label}: {soon || 'link coming soon.'}</span>
+}
+
+/* Embedded deck (Google Slides). `deck` = { open, embed } or null. The deck must be shared as "anyone with the link" to display. */
+export function DeckEmbed({ title, deck, soon = 'This deck has not been added yet.' }) {
+  if (!deck) {
+    return (
+      <div role="status" className="flex aspect-video items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-navy-50 p-6 text-center">
+        <div><p className="font-serif text-xl italic font-semibold text-navy">{title}</p><p className="mt-1 text-sm text-slate-700">{soon}</p></div>
+      </div>
+    )
+  }
+  return (
+    <figure>
+      <div className="aspect-video overflow-hidden rounded-3xl border border-slate-200 bg-navy-50">
+        <iframe title={title} src={deck.embed} loading="lazy" allowFullScreen className="h-full w-full" />
+      </div>
+      <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+        <span>{title}</span>
+        <ExtLink href={deck.open} label="Open the deck" />
+      </figcaption>
+    </figure>
+  )
+}

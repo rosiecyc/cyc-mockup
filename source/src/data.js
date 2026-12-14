@@ -8,10 +8,24 @@
 // update documents without changing this site.
 // ─────────────────────────────────────────────────────────────
 
-// Links to fill in as CYC provides them (null shows a "coming soon" state).
-export const GIVEBUTTER_URL = null            // dues payment page
-export const CLIENT_AGREEMENT_URL = null      // DocuSign link for the client Service Agreement / NDA
+// Links. null means "not provided yet" and the page shows a "coming soon" state.
+export const CONTACT_EMAIL = 'info@consultyourcommunity.org'
+export const DOCUSIGN_GUIDE_URL = 'https://drive.google.com/file/d/1LUPn4tzvZcAIFQaeRmIB3kIIUOWfQWi9/view?usp=sharing' // how-to guide for chapter presidents (assumed)
+export const IMPACT_DASHBOARD_URL = 'https://datastudio.google.com/reporting/ba2c0bf4-c275-44c2-aeb1-a18dc3e6b842?s=iCiUltoD79c'
+export const BRAND_BOOKLET_URL = 'https://www.canva.com/design/DAGXhQGkjo8/ZOSMadgZtgXE1O-v-g6UmA/view?utm_content=DAGXhQGkjo8&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h6cc035a906'
 export const ENGAGEMENT_SAMPLES_URL = 'https://drive.google.com/drive/folders/1veYoeL2uIPJbSznwrALnKdM54zoEh2Hx?usp=drive_link'
+// Fundraising deck (assumed from the link labeled "givebutter")
+export const FUNDRAISING_DECK = {
+  open: 'https://docs.google.com/presentation/d/1SjoNjpRo6TYR-c-m1fRcbEPMlhgAyTMx90QPUY5SqAg/edit?usp=drive_link',
+  embed: 'https://docs.google.com/presentation/d/1SjoNjpRo6TYR-c-m1fRcbEPMlhgAyTMx90QPUY5SqAg/embed?start=false&loop=false&delayms=3000',
+}
+// Still needed from CYC:
+export const DONATE_URL = null               // existing "Donate CYC" page on the national site (dues)
+export const INTRO_VIDEO_URL = null          // intro video from national
+export const WHAT_IS_CYC_DECK = null         // { open, embed } once provided
+export const TRAINING_GUIDE_DECK = null      // { open, embed } once provided
+export const UPLOAD_FOLDER_URL = null        // shared folder where chapters upload social content
+export const MGMT_CONSULTED_URL = null       // external consulting resource
 
 export const PUBLIC_SITE = 'https://consultyourcommunity.org/'
 
@@ -31,15 +45,16 @@ export const ROLES_VIEW = [
 const BASE_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'start', label: 'Start Here' },
-  { id: 'library', label: 'Training & Toolkit' },
+  { id: 'expectations', label: 'Member Expectations' },
+  { id: 'engagement', label: 'Engagement Responsibilities' },
   { id: 'national', label: 'National Opportunities' },
   { id: 'social', label: 'Social Media' },
-  { id: 'dues', label: 'Dues' },
+  { id: 'dues', label: 'Financials' },
   { id: 'chapter', label: 'Find a CYC Chapter' },
   { id: 'help', label: 'Help' },
 ]
 export const hubTabs = (role) => (role === 'leader'
-  ? [...BASE_TABS.slice(0, 3), { id: 'leadership', label: 'Leadership Tools' }, ...BASE_TABS.slice(3)]
+  ? [...BASE_TABS.slice(0, 4), { id: 'leadership', label: 'Leadership Tools' }, ...BASE_TABS.slice(4)]
   : BASE_TABS)
 
 export const AVAILABILITY = {
@@ -54,48 +69,50 @@ export const PREVIEW_CARDS = [
   { id: 'chapter', title: 'Find Your Chapter', text: 'Connect with your chapter and its resources.' },
 ]
 
-/* ───────── Onboarding (members / Business Analysts) ───────── */
+/* ───────── Onboarding (members / Business Analysts) ─────────
+   `links`: extra link-outs shown in the step. url null => "coming soon". `to` => jump inside the hub. */
 export const STEPS = [
   {
-    id: 'agreement', required: true, title: 'Sign the Volunteer Agreement',
-    body: 'Every new Business Analyst (BA) signs the Volunteer Agreement before starting with clients. It is a DocuSign form that your Chapter Leadership sends you.',
-    process: [
-      'Your Chapter Leadership sends the Volunteer Agreement to you by DocuSign.',
-      'Open the DocuSign email, review the agreement, and sign it.',
-      'When you have signed, check the box at the bottom of this step.',
-      'Haven’t received it? Ask your Chapter Leadership to resend it.',
+    id: 'welcome', title: 'Welcome to Nationals',
+    body: 'CYC connects college student volunteers with small businesses through pro bono consulting. Chapters differ in the businesses they serve, but all share one mission. Start with a quick introduction to CYC National.',
+    resource: { title: 'Intro to CYC (video, under 2 minutes)', format: 'Video', availability: 'awaiting', note: 'A short welcome video from national is planned. It has not been recorded yet.' },
+    links: [
+      { label: 'Meet the leadership team', url: 'public:leadership' },
+      { label: 'CYC resources and perks (including Canva Pro)', url: 'https://docs.google.com/spreadsheets/d/1SzUTrTEBMEhOJsDFUZqvrspwtVRoPU8XNr0-5p2XdG0/edit?gid=0#gid=0' },
     ],
-    resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'This hub explains the step. The form itself is sent and signed in DocuSign, not on this site. Whether the hub should also link to a sample copy is still to be decided.' },
+    embed: 'whatIsCyc',
+    extra: 'Who is who: every chapter has a Chapter Advisor in addition to student leadership. You can find yours on the Find a CYC Chapter tab.',
   },
   {
-    id: 'mission', title: 'Learn about CYC’s mission and national community',
-    body: 'CYC connects college student volunteers with small businesses through pro bono consulting. Start with the big picture: who the organization serves, why it exists, and how your chapter fits into a national community.',
-    resource: { title: 'Introduction to CYC (video or presentation)', format: 'Video or slides', availability: 'awaiting', note: 'Planned as a short introduction to CYC. The video or presentation has not been provided yet.' },
+    id: 'agreement', required: true, title: 'Confirm you have signed your Volunteer Agreement',
+    body: 'Every new Business Analyst signs the Volunteer Agreement when they start with their chapter. Check the box below to confirm you have signed it.',
+    process: [
+      'If you are not sure what this is, talk to your chapter president.',
+      'Chapter presidents send the agreement through DocuSign. They can follow the guide below.',
+      'When you have signed, check the box at the bottom of this step.',
+    ],
+    resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'The agreement itself is signed in DocuSign, not on this site.' },
+    links: [{ label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL }],
   },
   {
-    id: 'role', title: 'Understand your volunteer role and expectations',
-    body: 'Clarify what a consultant volunteer does, how much time engagements typically take, and what clients can and cannot expect from a student team.',
-    resource: { title: 'Volunteer role description', format: 'One-page guide', availability: 'awaiting', note: 'Will draw on the existing Volunteer Onboarding materials once they are inventoried.' },
+    id: 'linkedin', title: 'Add CYC to your LinkedIn',
+    body: 'Add Consult Your Community as a position in your LinkedIn profile. Use the CYC organization, not only "[Your school] at CYC". You can list both. This is how CYC knows who its alumni are, and how you can find them later. You do not need to post anything.',
+    resource: { title: 'How to find CYC alumni on LinkedIn', format: 'Directions', availability: 'awaiting', note: 'Step-by-step directions for filtering alumni by school and industry are coming from the national team.' },
   },
   {
-    id: 'professionalism', title: 'Review professionalism and client confidentiality guidance',
-    body: 'Small business owners share real financial and operational details. Review how to handle client information, communicate respectfully, and raise concerns.',
-    resource: { title: 'Professionalism & confidentiality guidance', format: 'Policy summary', availability: 'awaiting', note: 'Any additional required acknowledgment must be confirmed by CYC before it appears here.' },
+    id: 'dues', title: 'Pay your dues, if your chapter collects them',
+    body: 'Dues are paid online through the CYC donation page. Enter your name, email, and which chapter you are paying to. Your chapter sets its own amount.',
+    resource: { title: 'Financials: dues and reimbursements', format: 'Payment instructions', availability: 'proposed', note: 'Open the Financials tab for the payment link and steps.', link: 'dues' },
   },
   {
-    id: 'channels', title: 'Find your chapter’s communication channels',
-    body: 'Your chapter has its own channels for announcements, meeting times, and questions. Locate them so you know where to ask for help.',
-    resource: { title: 'Find a CYC Chapter page', format: 'Chapter directory', availability: 'proposed', note: 'Open the chapter directory to see how chapter details will be organized.', link: 'chapter' },
+    id: 'expectations', title: 'Learn what is expected of you as a CYC member',
+    body: 'Being a volunteer means more than client work: attending general body meetings, showing up for presentations, replying to clients on time, and keeping client information confidential. Also find your chapter’s communication channels so you know where to ask questions.',
+    resource: { title: 'CYC Member Expectations', format: 'Guide', availability: 'proposed', note: 'Open Member Expectations for the full list, fundraising, and the impact dashboard.', link: 'expectations' },
   },
   {
-    id: 'training', title: 'Explore introductory consulting training',
-    body: 'Work through introductory topics such as problem definition, research, and client communication at your own pace, starting with the Analyst Training Guide and Handbook.',
-    resource: { title: 'Official Analyst Training Guide and Handbook', format: 'Handbook (PDF)', availability: 'awaiting', note: 'Open Training & Toolkit to see where it will live.', link: 'training' },
-  },
-  {
-    id: 'meeting', title: 'Prepare for your first client meeting',
-    body: 'Walk into your first meeting with a clear agenda, thoughtful questions, and a shared understanding of scope.',
-    resource: { title: 'Client kickoff agenda', format: 'Template', availability: 'proposed', note: 'A sample outline is available in the Consulting Toolkit.', link: 'toolkit' },
+    id: 'engagement', title: 'Get ready for your first client engagement',
+    body: 'When you are assigned to a client, use the engagement guides and templates: start with the Analyst Training Guide, then prepare your first meeting with a kickoff agenda.',
+    resource: { title: 'Engagement Responsibilities', format: 'Training and templates', availability: 'proposed', note: 'Open Engagement Responsibilities for training by stage of an engagement and the toolkit.', link: 'engagement' },
   },
 ]
 
@@ -103,8 +120,8 @@ export const STEPS = [
 export const LEADER_TASKS = [
   { id: 'l-advisor', title: 'Check in with your Chapter Advisor', note: 'Frequency to be confirmed by CYC.' },
   { id: 'l-congress', title: 'Participate in Congress calls', note: 'Call schedule to be provided by CYC.' },
-  { id: 'l-agreements', title: 'Send Volunteer Agreements to new Business Analysts', note: 'Sent by DocuSign.' },
-  { id: 'l-client', title: 'Have each new client sign the Service Agreement (and optional NDA)', note: 'Open the client DocuSign link, share it with the client, then check this box once they have signed.', link: { label: 'Open client agreement (DocuSign)', key: 'client' } },
+  { id: 'l-agreements', title: 'Make sure new Business Analysts have signed the Volunteer Agreement', note: 'Sent by DocuSign. Members confirm in the hub, but chapter presidents should check.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
+  { id: 'l-client', title: 'Have each new client sign the Service Agreement (and optional NDA)', note: 'Send it through DocuSign, then check this box once the client has signed.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
   { id: 'l-deliverables', title: 'Submit engagement deliverables', note: 'Submission method and deadlines to be confirmed.' },
   { id: 'l-report', title: 'Complete the chapter data report', note: 'Use the form below once its questions are confirmed.' },
 ]
@@ -117,7 +134,7 @@ export const REPORT_FIELDS = [
 
 /* ───────── Training & Toolkit ───────── */
 export const TRAINING_TOPICS = [
-  { id: 'orientation', label: 'CYC orientation' },
+  { id: 'orientation', label: 'Analyst handbook and orientation' },
   { id: 'fundamentals', label: 'Consulting fundamentals and problem definition' },
   { id: 'research', label: 'Research and analysis' },
   { id: 'communication', label: 'Client communication' },
@@ -214,30 +231,57 @@ export const RESOURCES = [
 ]
 
 /* ───────── National Opportunities ───────── */
+// Sample entries. The national team would keep this calendar up to date.
+export const EVENTS = [
+  { id: 'e1', type: 'Congress call', title: 'Congress call', date: '[Date to be added]', text: 'Regular call for chapter leadership and the national team.' },
+  { id: 'e2', type: 'Civic conversation', title: 'Civic conversation with a guest speaker', date: '[Date to be added]', text: 'Speakers join to talk about small business and community. Attendance from members makes a big difference.' },
+  { id: 'e3', type: 'Recruiting event', title: 'Recruiting event', date: '[Date to be added]', text: 'Help bring new volunteers and clients to CYC.' },
+  { id: 'e4', type: 'Town hall', title: 'National town hall', date: '[Date to be added]', text: 'Hear updates from national and ask questions.' },
+]
+
 export const OPPORTUNITIES = [
-  { id: 'ntf', title: 'National Task Force (NTF)', text: 'Work on projects that serve every chapter, such as training and shared resources.', note: 'Description, roles, and how to join to be confirmed by CYC.' },
-  { id: 'lead', title: 'National leadership roles', text: 'Opportunities to lead beyond your own chapter and shape CYC nationally.', note: 'Open roles and application process to be confirmed.' },
-  { id: 'other', title: 'Other national opportunities', text: 'Additional ways chapter members can get involved through CYC National.', note: 'List to be provided by CYC.' },
+  { id: 'ntf', title: 'National Task Force (NTF)', text: 'Applications open once or twice a year. When they are open, you will see an announcement when you sign in.', note: 'Dates and how to apply to be announced.' },
+  { id: 'ops', title: 'National ops team and leadership roles', text: 'Help out on the national ops team. These roles usually start with reaching out to the national team.', note: 'Email info@consultyourcommunity.org to ask about getting involved.' },
 ]
 
-export const NATIONAL_LEADERS = [
-  { id: 'n1', name: '[Leader name]', role: '[Role]', contact: '[Contact — to be provided]' },
-  { id: 'n2', name: '[Leader name]', role: '[Role]', contact: '[Contact — to be provided]' },
-  { id: 'n3', name: '[Leader name]', role: '[Role]', contact: '[Contact — to be provided]' },
+// Shown once when someone enters the hub. `active: false` hides it. Sample text only.
+export const ANNOUNCEMENT = {
+  active: true,
+  title: 'Sample announcement: NTF applications',
+  text: 'This is an example of the pop-up members would see when something time-sensitive opens, such as National Task Force applications. Real dates and links would be added by the national team.',
+}
+
+/* ───────── Member Expectations ───────── */
+// Draft wording. Final wording is being written (Koushik, with national review).
+export const EXPECTATIONS = [
+  { id: 'gbm', title: 'Attend your general body meetings', text: 'Show up to all of your chapter’s general body meetings. They are how your chapter stays connected and shares what is going on.' },
+  { id: 'presentations', title: 'Be there for midterm and final presentations', text: 'Midterm and final presentations happen in every chapter. Plan for them and support your teammates.' },
+  { id: 'reply', title: 'Reply to your client on time', text: 'Clients are small business owners with busy days. Responding promptly is one of the biggest things they notice.' },
+  { id: 'confidential', title: 'Be professional and protect client information', text: 'Keep what clients share with you private and communicate respectfully.' },
 ]
 
-export const ALUMNI = [
-  { id: 'a1', name: 'Sample alumni mentor', chapter: '[Chapter]', year: '[Class year]', work: '[Current work]', help: '[Areas they can help with]' },
-  { id: 'a2', name: 'Sample alumni mentor', chapter: '[Chapter]', year: '[Class year]', work: '[Current work]', help: '[Areas they can help with]' },
-  { id: 'a3', name: 'Sample alumni mentor', chapter: '[Chapter]', year: '[Class year]', work: '[Current work]', help: '[Areas they can help with]' },
+export const FUNDRAISING_IDEAS = [
+  { id: 'indiv', title: 'Set up an individual fundraising page', text: 'Think of it as a personal donating profile, connected to a shared campaign. Use it for any fundraising you do. Please do not Venmo national directly anymore.' },
+  { id: 'chip', title: 'Restaurant fundraising nights', text: 'Some chapters have held fundraising nights, such as at Chipotle, where a share of sales goes to national. Ask your chapter leadership or national how to set one up.' },
+  { id: 'dues', title: 'Chapter dues', text: 'If your chapter collects dues, they are paid online through the CYC donation page. See the Financials tab.' },
 ]
+
+export const IMPACT = {
+  steps: [
+    'National sends clients a survey at the beginning, middle, and end of each engagement.',
+    'The only thing your chapter fills in is the client’s email address.',
+    'Clients share numbers and written feedback. Together they feed CYC’s impact report.',
+    'Any member can open the dashboard to see how their chapter has done over time.',
+  ],
+}
 
 /* ───────── Chapters (sample records only) ───────── */
 export const CHAPTERS = [
-  { id: 'c1', name: 'Example University Chapter', school: 'Example University', location: 'Sample location A' },
-  { id: 'c2', name: 'Sample State Chapter', school: 'Sample State University', location: 'Sample location B' },
-  { id: 'c3', name: 'Placeholder College Chapter', school: 'Placeholder College', location: 'Sample location C' },
-  { id: 'c4', name: 'Demo Institute Chapter', school: 'Demo Institute', location: 'Sample location D' },
+  { id: 'c1', name: 'Example University Chapter', school: 'Example University', location: 'Sample location A', lng: -87.63, lat: 41.88 },
+  { id: 'c2', name: 'Sample State Chapter', school: 'Sample State University', location: 'Sample location B', lng: -84.39, lat: 33.75 },
+  { id: 'c3', name: 'Placeholder College Chapter', school: 'Placeholder College', location: 'Sample location C', lng: -71.06, lat: 42.36 },
+  { id: 'c4', name: 'Demo Institute Chapter', school: 'Demo Institute', location: 'Sample location D', lng: -122.27, lat: 37.8 },
+  { id: 'c5', name: 'Sample Tech Chapter', school: 'Sample Tech', location: 'Sample location E', lng: -97.74, lat: 30.27 },
 ].map((c) => ({
   ...c,
   website: '[Chapter website — to be verified]',
@@ -249,24 +293,29 @@ export const CHAPTERS = [
 }))
 
 export const NATIONAL_GUIDANCE = [
-  'Complete the onboarding pathway on the Start Here page, starting with the Volunteer Agreement.',
+  'Complete the onboarding pathway on the Start Here page.',
   'Follow national professionalism and confidentiality guidance (to be confirmed by CYC).',
   'Contact your chapter leadership first for questions about meetings, assignments, and local processes.',
 ]
 
-/* ───────── Dues (amounts and schedule set by each chapter) ───────── */
-export const DUES = {
-  chapterFacts: [
-    ['Amount', '[Set by your chapter — to be confirmed]'],
-    ['Due date', '[Set by your chapter — to be confirmed]'],
+/* ───────── Financials (dues and reimbursements) ───────── */
+export const FINANCIALS = {
+  duesSteps: [
+    'Open the CYC donation page.',
+    'Enter the amount your chapter has set. The standard amount is $25 (to be confirmed).',
+    'Enter your first name, last name, and email address.',
+    'Choose which chapter you are paying to.',
+    'Pay by credit card, Venmo, or PayPal.',
   ],
-  paymentFacts: [
-    ['How to pay', 'Online through Givebutter'],
-    ['Include with your payment', 'Your name and your chapter'],
+  reimbursementPoints: [
+    ['What you can be reimbursed for', '[Rules to be provided by the national team]'],
+    ['What is not covered', '[Rules to be provided by the national team]'],
+    ['How to request reimbursement', '[Process and form to be provided]'],
+    ['Who to ask', '[Contact to be provided]'],
   ],
   faqs: [
-    { q: 'Do all members pay dues?', a: 'Dues are set by each chapter, so the answer depends on your chapter. Select your chapter above to see its details once they have been provided.' },
-    { q: 'How do I pay?', a: 'Dues are paid online through Givebutter. Enter your name and your chapter when you pay so your payment can be matched to you.' },
+    { q: 'Do all members pay dues?', a: 'Dues are set by each chapter, so the answer depends on your chapter. Ask your chapter leadership.' },
+    { q: 'How do I pay?', a: 'Use the CYC donation page and choose your chapter. Please do not Venmo national directly.' },
     { q: 'Is there help if dues are a hardship?', a: 'Ask your chapter leadership. Whether a hardship process exists is decided by your chapter.' },
   ],
 }
@@ -276,28 +325,31 @@ export const SOCIAL = {
   accounts: [
     { platform: 'LinkedIn', use: 'Professional updates, volunteer recognition, and engagement stories.' },
     { platform: 'Instagram', use: 'Photos and short stories from chapter events and client work.' },
-    { platform: 'Other channels', use: 'Podcast and additional channels, if CYC chooses to list them.' },
-  ].map((a) => ({ ...a, handle: '[Official account link — to be confirmed]' })),
-  guidelines: [
-    'Get a client’s permission before posting about them, their business, or their photos.',
-    'Never share confidential client information, financials, or unfinished recommendations.',
-    'Tag your chapter and the national account where appropriate, and keep posts positive and professional.',
-    'Do not speak for CYC on policy or funding; direct questions to your chapter leadership.',
-  ],
-  assets: [
-    { title: 'Logo and brand kit', format: 'Files', availability: 'awaiting' },
-    { title: 'Post templates and captions', format: 'Templates', availability: 'awaiting' },
-    { title: 'Photo release form for clients', format: 'Form', availability: 'awaiting' },
+    { platform: 'Newsletter', use: 'Highlights and updates from across CYC.' },
+  ].map((a) => ({ ...a, handle: '[Official link — to be added]' })),
+  shareTips: [
+    'Photos and short videos from events, meetings, and engagements.',
+    'A caption saying who is in it, when, and where.',
+    'Permission from everyone shown, including clients.',
+    'Nothing confidential about a client.',
   ],
 }
 
 export const FAQS = [
-  { q: 'How do I get access to the Member Hub?', a: 'Access rules are still being decided. Members would sign in with their CYC email; who creates those accounts, and how access is granted and removed, is to be confirmed. In this preview, the request form is a demo and nothing is sent.' },
-  { q: 'How do I find my chapter?', a: 'Open Find a CYC Chapter and search by chapter or school name. Selecting a chapter shows its website, advisor, leadership, and resources once they have been verified.' },
-  { q: 'Where can I find training?', a: 'Training & Toolkit groups proposed topics from orientation through implementation and handoff. Each card shows its format and whether the material is available yet.' },
-  { q: 'I did not receive my Volunteer Agreement. What should I do?', a: 'The agreement is sent by DocuSign from your Chapter Leadership. Ask them to resend it.' },
-  { q: 'How do I report a broken resource?', a: 'Use the support form on this page and choose “Broken resource.” Include the resource name and what you saw. In this preview the form is a demo and does not send your message.' },
+  { q: 'How do I find my chapter?', a: 'Open Find a CYC Chapter and use the map or search by chapter or school name. Selecting a chapter shows its website, advisor, leadership, and resources once they have been verified.' },
+  { q: 'Where can I find training?', a: 'Member Expectations explains what is expected of every volunteer. Engagement Responsibilities has training and templates for working with a client.' },
+  { q: 'I did not receive my Volunteer Agreement. What should I do?', a: 'Your chapter president sends it by DocuSign. Ask them to resend it.' },
+  { q: 'How do I get involved with nationals?', a: 'Watch for announcements when you sign in, check the National Opportunities calendar, or email info@consultyourcommunity.org.' },
+  { q: 'How do I report a broken resource?', a: 'Use the contact form on this page and choose “Broken resource.” Include the resource name and what you saw.' },
 ]
 
 export const SUPPORT_TOPICS = ['Access question', 'Finding my chapter', 'Locating training', 'Broken resource', 'Other']
 export const ROLES = ['Student volunteer', 'Chapter leadership', 'Alumni or advisor', 'Other']
+
+// Posting guidelines (proposed). Shown to all members under Member Expectations.
+export const POSTING_GUIDELINES = [
+  'Get a client’s permission before posting about them, their business, or their photos.',
+  'Never share confidential client information, financials, or unfinished recommendations.',
+  'Tag your chapter and the national account where appropriate, and keep posts positive and professional.',
+  'Do not speak for CYC on policy or funding; direct questions to your chapter leadership.',
+]

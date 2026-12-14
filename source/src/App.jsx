@@ -1,8 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { Emblem, Logo, useChecklist } from './ui.jsx'
-import { LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubTabs } from './data.js'
+import { ANNOUNCEMENT, LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubTabs } from './data.js'
 import {
-  Chapter, Dues, Help, Landing, LeadershipTools, Library, National, Overview, RequestDialog, ResourceDetail, SignInDialog, Social, StartHere,
+  AnnouncementDialog, Chapter, Engagement, Expectations, Financials, Help, Landing, LeadershipTools, National, Overview, RequestDialog, ResourceDetail, SignInDialog, Social, StartHere,
 } from './pages.jsx'
 
 const STEP_IDS = STEPS.map((s) => s.id)
@@ -48,7 +48,7 @@ function HubNav({ tabs, tab, go }) {
         <nav aria-label="Member hub" className="-mb-px flex overflow-x-auto">
           {tabs.map((t) => (
             <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}
-              className={`whitespace-nowrap border-b-4 px-4 py-4 text-base font-semibold ${tab === t.id ? 'border-navy text-navy' : 'border-transparent text-slate-700 hover:text-navy'}`}>{t.label}</button>
+              className={`whitespace-nowrap border-b-4 px-3 py-4 text-sm font-semibold sm:px-4 sm:text-base ${tab === t.id ? 'border-navy text-navy' : 'border-transparent text-slate-700 hover:text-navy'}`}>{t.label}</button>
           ))}
         </nav>
       </div>
@@ -69,11 +69,11 @@ export default function App() {
   const tabs = hubTabs(role)
 
   const go = useCallback((t) => {
-    if (t === 'training' || t === 'toolkit') { setLibView(t); t = 'library' }
+    if (t === 'training' || t === 'toolkit') { setLibView(t); t = 'engagement' }
     setTab(t); window.scrollTo({ top: 0 }); setTimeout(() => main.current?.focus({ preventScroll: true }), 0)
   }, [])
   const changeRole = (r) => { setRole(r); if (r === 'member' && tab === 'leadership') go('overview') }
-  const enter = () => { setDialog(null); setView('hub'); setTab('overview'); window.scrollTo({ top: 0 }) }
+  const enter = () => { setDialog(ANNOUNCEMENT.active ? 'announce' : null); setView('hub'); setTab('overview'); window.scrollTo({ top: 0 }) }
   const exit = () => { setView('public'); window.scrollTo({ top: 0 }) }
   const memberHub = () => { if (view === 'hub') go('overview'); else { window.scrollTo({ top: 0 }); setDialog('signin') } }
   const openResource = (id) => setResource(id)
@@ -81,11 +81,12 @@ export default function App() {
   const page = {
     overview: <Overview go={go} role={role} progress={progress} leader={leader} openResource={openResource} />,
     start: <StartHere progress={progress} go={go} />,
-    library: <Library view={libView} setView={setLibView} role={role} setResource={openResource} />,
+    expectations: <Expectations />,
+    engagement: <Engagement view={libView} setView={setLibView} role={role} setResource={openResource} />,
     leadership: <LeadershipTools leader={leader} />,
     national: <National />,
     social: <Social />,
-    dues: <Dues go={go} />,
+    dues: <Financials />,
     chapter: <Chapter />,
     help: <Help />,
   }[tab]
@@ -128,6 +129,7 @@ export default function App() {
       </footer>
 
       <SignInDialog open={dialog === 'signin'} onClose={() => setDialog(null)} onPreview={enter} />
+      <AnnouncementDialog open={dialog === 'announce'} onClose={() => setDialog(null)} onView={() => { setDialog(null); go('national') }} />
       <RequestDialog open={dialog === 'request'} onClose={() => setDialog(null)} />
       {resource && <ResourceDetail id={resource} onClose={() => setResource(null)} />}
     </>

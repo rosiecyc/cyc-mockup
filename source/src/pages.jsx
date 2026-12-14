@@ -1,20 +1,24 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
+import { geoAlbersUsa } from 'd3-geo'
 import {
-  Accordion, Badge, Button, DemoConfirmation, Dialog, Emblem, Eyebrow, Field, Heading, PageHeader, SampleNote, Tag,
+  Accordion, Badge, Button, DeckEmbed, DemoConfirmation, Dialog, Emblem, Eyebrow, ExtLink, Field, Heading, PageHeader, Photo, SampleNote, Tag,
   EMAIL_RE, aria, inputCls, useForm,
 } from './ui.jsx'
 import {
-  CLIENT_AGREEMENT_URL, ENGAGEMENT_SAMPLES_URL, GIVEBUTTER_URL, ALUMNI, CHAPTERS, DUES, FAQS, LEADER_TASKS, NATIONAL_GUIDANCE, NATIONAL_LEADERS, OPPORTUNITIES, PREVIEW_CARDS, REPORT_FIELDS,
-  RESOURCES, RESOURCE_FORMATS, RESOURCE_TOPICS, ROLES, SOCIAL, STEPS, SUPPORT_TOPICS, TRAINING, TRAINING_TOPICS,
+  ANNOUNCEMENT, BRAND_BOOKLET_URL, CHAPTERS, CONTACT_EMAIL, DOCUSIGN_GUIDE_URL, ENGAGEMENT_SAMPLES_URL, EVENTS, EXPECTATIONS, FAQS, FINANCIALS,
+  FUNDRAISING_DECK, FUNDRAISING_IDEAS, IMPACT, IMPACT_DASHBOARD_URL, LEADER_TASKS, MGMT_CONSULTED_URL, NATIONAL_GUIDANCE, OPPORTUNITIES,
+  POSTING_GUIDELINES, PREVIEW_CARDS, PUBLIC_NAV, REPORT_FIELDS, RESOURCES, RESOURCE_FORMATS, RESOURCE_TOPICS, ROLES, SOCIAL, STEPS,
+  SUPPORT_TOPICS, TRAINING, TRAINING_GUIDE_DECK, TRAINING_TOPICS, UPLOAD_FOLDER_URL, WHAT_IS_CYC_DECK, DONATE_URL,
 } from './data.js'
+import { US_PATH, US_VIEW } from './usMap.js'
+import imgPanel from './img/event-panel.jpg'
+import imgTables from './img/drawing-event.jpg'
+import imgGroup from './img/drawing-group.jpg'
+import imgIce from './img/ice-cream.jpg'
 
 const Arrow = () => <span aria-hidden="true">→</span>
-function ExtLink({ href, label, soon }) {
-  return href
-    ? <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-navy underline underline-offset-4">{label}<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-    : <span className="text-sm text-slate-600">{soon || 'Link coming soon.'}</span>
-}
 const visibleTo = (role) => (r) => r.audience === 'all' || role === 'leader'
+const resolveUrl = (u) => (u && u.startsWith('public:') ? PUBLIC_NAV.find((n) => n.label.toLowerCase() === u.slice(7))?.href : u)
 
 /* ───────── Public landing ───────── */
 export function Landing({ onSignIn, onRequest }) {
@@ -32,8 +36,9 @@ export function Landing({ onSignIn, onRequest }) {
             </div>
             <p className="mt-6 text-sm text-blue-100">Training, resources, and chapter connections in one place.</p>
           </div>
-          <div aria-hidden="true" className="relative mx-auto flex aspect-square w-full max-w-sm items-end justify-center overflow-hidden rounded-[2.5rem] bg-white/5 ring-1 ring-white/15 md:max-w-none">
-            <Emblem className="absolute -bottom-6 h-[88%] w-[88%] text-white/90" />
+          <div className="relative">
+            <Photo src={imgPanel} alt="Two speakers talking on stage at a CYC event, with a Consult Your Community banner behind them" ratio="aspect-[4/3]" className="ring-1 ring-white/20" />
+            <Emblem className="absolute -bottom-5 -left-5 hidden h-20 w-20 rounded-2xl bg-white p-3 text-navy shadow-lg md:block" />
           </div>
         </div>
       </section>
@@ -65,23 +70,32 @@ export function Overview({ go, role, progress, leader, openResource }) {
       : { title: 'Onboarding complete', text: 'All steps are checked. You can revisit any step on Start Here.', cta: 'Review steps', onClick: () => go('start') }
   const cards = [
     first,
-    { title: 'Analyst Training Guide', text: 'The core handbook for Business Analysts, plus templates for every stage of an engagement.', cta: 'Open the guide', onClick: () => openResource('r0') },
-    { title: 'Find a CYC Chapter', text: 'Look up any chapter’s website, advisor, and leadership contacts.', cta: 'Find your chapter', onClick: () => go('chapter') },
+    { title: 'See your chapter’s impact', text: 'Open the impact dashboard to see client feedback and how your chapter has been doing.', cta: 'Open the dashboard', href: IMPACT_DASHBOARD_URL },
+    { title: 'Find a CYC Chapter', text: 'Explore the map and look up any chapter’s website, advisor, and leadership contacts.', cta: 'Find your chapter', onClick: () => go('chapter') },
   ]
   const todo = role === 'leader' ? LEADER_TASKS.filter((t) => !leader.done[t.id]).slice(0, 3) : STEPS.filter((s) => !progress.done[s.id]).slice(0, 3)
   const tracker = role === 'leader' ? leader : progress
+  const cardCls = 'group flex h-full w-full flex-col rounded-3xl border border-slate-200 bg-white p-7 text-left transition hover:border-navy hover:shadow-lg'
+  const inner = (c) => (
+    <>
+      <Emblem className="mb-6 h-8 w-8 text-navy" />
+      <span className="font-serif text-3xl italic font-semibold text-navy">{c.title}</span>
+      <span className="mt-3 flex-1 text-slate-700">{c.text}</span>
+      <span className="mt-6 font-semibold text-navy">{c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">{c.href ? '↗' : <Arrow />}</span></span>
+    </>
+  )
   return (
     <div className="space-y-16">
-      <PageHeader eyebrow="Your path forward" title="Everything you need to get started." intro="Explore national resources, connect with your chapter, and build the skills to support small businesses." />
+      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+        <PageHeader eyebrow="Your path forward" title="Everything you need to get started." intro="Explore national resources, connect with your chapter, and build the skills to support small businesses." />
+        <Photo src={imgGroup} alt="CYC members smiling and holding up their hand-drawn cards at a table" ratio="aspect-[4/3]" pos="object-[50%_35%]" />
+      </div>
       <ul className="grid gap-6 md:grid-cols-3">
         {cards.map((c) => (
           <li key={c.title}>
-            <button type="button" onClick={c.onClick} className="group flex h-full w-full flex-col rounded-3xl border border-slate-200 bg-white p-7 text-left transition hover:border-navy hover:shadow-lg">
-              <Emblem className="mb-6 h-8 w-8 text-navy" />
-              <span className="font-serif text-3xl italic font-semibold text-navy">{c.title}</span>
-              <span className="mt-3 flex-1 text-slate-700">{c.text}</span>
-              <span className="mt-6 font-semibold text-navy">{c.cta} <span className="inline-block transition-transform group-hover:translate-x-1"><Arrow /></span></span>
-            </button>
+            {c.href
+              ? <a href={c.href} target="_blank" rel="noreferrer" className={cardCls}>{inner(c)}<span className="sr-only"> (opens in a new tab)</span></a>
+              : <button type="button" onClick={c.onClick} className={cardCls}>{inner(c)}</button>}
           </li>
         ))}
       </ul>
@@ -120,16 +134,16 @@ export function Overview({ go, role, progress, leader, openResource }) {
 
       <section aria-labelledby="ov-nat">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <Heading as="h2" className="text-3xl"><span id="ov-nat">National Opportunities</span></Heading>
-          <button type="button" className="font-semibold text-navy underline underline-offset-4" onClick={() => go('national')}>See all opportunities</button>
+          <Heading as="h2" className="text-3xl"><span id="ov-nat">Coming up</span></Heading>
+          <button type="button" className="font-semibold text-navy underline underline-offset-4" onClick={() => go('national')}>See the full calendar</button>
         </div>
-        <p className="mt-2 max-w-2xl text-slate-700">Ways to get involved beyond your chapter through CYC National.</p>
+        <p className="mt-2 max-w-2xl text-slate-700">National events and opportunities. Dates will be added by the national team.</p>
         <ul className="mt-6 grid gap-5 md:grid-cols-3">
-          {OPPORTUNITIES.map((o) => (
-            <li key={o.id} className="rounded-2xl border border-slate-200 p-6">
-              <h3 className="font-serif text-xl italic font-semibold text-navy">{o.title}</h3>
-              <p className="mt-2 text-slate-700">{o.text}</p>
-              <p className="mt-3 text-sm text-slate-600">{o.note}</p>
+          {EVENTS.slice(0, 3).map((e) => (
+            <li key={e.id} className="rounded-2xl border border-slate-200 p-6">
+              <Tag>{e.type}</Tag>
+              <h3 className="mt-3 font-serif text-xl italic font-semibold text-navy">{e.title}</h3>
+              <p className="mt-1 text-sm text-slate-600">{e.date}</p>
             </li>
           ))}
         </ul>
@@ -162,7 +176,7 @@ export function StartHere({ progress, go }) {
   const pct = Math.round((progress.count / progress.total) * 100)
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="New Business Analysts begin with the Volunteer Agreement, then work through the rest at their own pace." />
+      <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="Six short steps to get oriented. Each one links out to more detail when you want it." />
       <div className="rounded-3xl bg-navy-50 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-navy" id="prog-label">{progress.count} of {progress.total} steps complete</p>
@@ -184,18 +198,23 @@ export function StartHere({ progress, go }) {
                 title={<>{s.title}{s.required && <span className="ml-2 inline-block rounded-full bg-navy px-2 py-0.5 align-middle text-xs font-bold uppercase tracking-wide text-white">Required</span>}{checked && <span className="sr-only"> (complete)</span>}</>}
               >
                 <p className="text-slate-700">{s.body}</p>
-                {s.process && (
-                  <ol className="mt-4 list-decimal space-y-1 pl-6 text-slate-800">{s.process.map((p) => <li key={p}>{p}</li>)}</ol>
-                )}
+                {s.process && <ol className="mt-4 list-decimal space-y-1 pl-6 text-slate-800">{s.process.map((p) => <li key={p}>{p}</li>)}</ol>}
+                {s.extra && <p className="mt-4 text-slate-700">{s.extra}</p>}
+                {s.embed === 'whatIsCyc' && <div className="mt-4"><DeckEmbed title="What is CYC? (deck)" deck={WHAT_IS_CYC_DECK} soon="The CYC overview deck has not been added yet." /></div>}
                 <div className="mt-4 rounded-2xl border border-slate-200 p-4">
                   <div className="flex flex-wrap items-center gap-2"><Badge availability={s.resource.availability} /><span className="text-sm text-slate-600">{s.resource.format}</span></div>
                   <p className="mt-2 font-serif text-lg italic font-semibold text-navy">{s.resource.title}</p>
                   <p className="mt-1 text-sm text-slate-700">{s.resource.note}</p>
                   {s.resource.link && <button type="button" className="mt-2 text-sm font-semibold text-navy underline underline-offset-4" onClick={() => go(s.resource.link)}>Open in the hub <Arrow /></button>}
                 </div>
+                {s.links && (
+                  <ul className="mt-4 space-y-1">
+                    {s.links.map((l) => <li key={l.label}><ExtLink href={resolveUrl(l.url)} label={l.label} /></li>)}
+                  </ul>
+                )}
                 <label className="mt-4 flex cursor-pointer items-center gap-3 font-semibold text-ink">
                   <input type="checkbox" className="h-5 w-5 accent-[#232D63]" checked={checked} onChange={() => progress.toggle(s.id)} />
-                  Mark this step complete
+                  {s.required ? 'I have signed my Volunteer Agreement' : 'Mark this step complete'}
                 </label>
               </Accordion>
             </li>
@@ -206,13 +225,73 @@ export function StartHere({ progress, go }) {
   )
 }
 
-/* ───────── Training & Toolkit ───────── */
+/* ───────── Member Expectations ───────── */
+export function Expectations() {
+  return (
+    <div className="space-y-14">
+      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+        <PageHeader eyebrow="For every CYC volunteer" title="Member Expectations" intro="What it means to be part of CYC beyond client work: showing up, giving back, and seeing the difference your chapter makes." />
+        <Photo src={imgTables} alt="Members sitting at long tables during a drawing event, each working on a sketch" ratio="aspect-[4/3]" pos="object-[50%_40%]" />
+      </div>
+
+      <section aria-labelledby="ex-vol">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-vol">What it means to be a CYC volunteer</span></Heading>
+        <div className="mt-4"><SampleNote>This wording is a draft. The final expectations are being written and will be reviewed by the national team.</SampleNote></div>
+        <ul className="mt-6 grid gap-5 md:grid-cols-2">
+          {EXPECTATIONS.map((x) => (
+            <li key={x.id} className="rounded-2xl border border-slate-200 p-6">
+              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-navy text-white" aria-hidden="true">✓</div>
+              <h3 className="font-serif text-xl italic font-semibold text-navy">{x.title}</h3>
+              <p className="mt-2 text-slate-700">{x.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="ex-fund">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-fund">How to fundraise</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Fundraising supports CYC’s work nationally. Start with the deck, then pick an idea that fits your chapter.</p>
+        <div className="mt-6"><DeckEmbed title="Fundraising with CYC (deck)" deck={FUNDRAISING_DECK} /></div>
+        <ul className="mt-6 grid gap-5 md:grid-cols-3">
+          {FUNDRAISING_IDEAS.map((x) => (
+            <li key={x.id} className="rounded-2xl border border-slate-200 p-6">
+              <h3 className="font-serif text-xl italic font-semibold text-navy">{x.title}</h3>
+              <p className="mt-2 text-slate-700">{x.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="ex-impact" className="rounded-3xl bg-navy-50 p-7 md:p-10">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-impact">See your chapter’s impact</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">The impact dashboard shows client feedback and how your chapter has been doing. It is open to all members.</p>
+        <ol className="mt-5 list-decimal space-y-2 pl-6 text-slate-800">{IMPACT.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        <Button href={IMPACT_DASHBOARD_URL} target="_blank" rel="noreferrer" className="mt-6">Open the impact dashboard<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
+      </section>
+
+      <section aria-labelledby="ex-post">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-post">Posting guidelines</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Every member should follow these when posting about CYC. They are proposed and not yet official policy.</p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-800">{POSTING_GUIDELINES.map((g) => <li key={g}>{g}</li>)}</ul>
+      </section>
+
+      <section aria-labelledby="ex-res" className="rounded-3xl border border-slate-200 p-7">
+        <Heading as="h2" className="text-2xl"><span id="ex-res">CYC resources and perks</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">A list of what CYC provides to chapters and members, including how to sign up for tools like Canva Pro.</p>
+        <p className="mt-4"><ExtLink href={RESOURCES.find((r) => r.id === 'r10').url} label="Open CYC Resources" /></p>
+      </section>
+    </div>
+  )
+}
+
+/* ───────── Engagement Responsibilities ───────── */
 function Training() {
   const [topic, setTopic] = useState('all')
   const topics = topic === 'all' ? TRAINING_TOPICS : TRAINING_TOPICS.filter((t) => t.id === topic)
   return (
     <div className="space-y-10">
-      <SampleNote>Every entry below is a placeholder showing how training could be organized. Existing materials are being reviewed to decide what to keep and what to recreate, so categories may change. None of this is an approved curriculum.</SampleNote>
+      <DeckEmbed title="Official Analyst Training Guide (deck)" deck={TRAINING_GUIDE_DECK} soon="The training guide deck has not been added yet. It will show here as a click-through you can also open on its own." />
+      <SampleNote>Entries below are placeholders showing how training could be organized by stage of an engagement. Existing materials are being reviewed to decide what to keep and what to recreate.</SampleNote>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter training by topic">
         {[{ id: 'all', label: 'All topics' }, ...TRAINING_TOPICS].map((t) => (
           <button key={t.id} type="button" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)}
@@ -234,6 +313,11 @@ function Training() {
           </ul>
         </section>
       ))}
+      <section aria-labelledby="tr-ext" className="rounded-3xl border border-slate-200 p-7">
+        <Heading as="h2" className="text-2xl"><span id="tr-ext">Outside resources</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Management Consulted is a recommended place to learn consulting fundamentals.</p>
+        <p className="mt-3"><ExtLink href={MGMT_CONSULTED_URL} label="Management Consulted" /></p>
+      </section>
     </div>
   )
 }
@@ -283,11 +367,11 @@ function Toolkit({ role, setSelectedId }) {
   )
 }
 
-export function Library({ view, setView, role, setResource }) {
+export function Engagement({ view, setView, role, setResource }) {
   const opts = [{ id: 'training', label: 'Training' }, { id: 'toolkit', label: 'Consulting Toolkit' }]
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Learn and apply" title="Training & Toolkit" intro="Build skills with training, then put them to work with practical templates and guides." />
+      <PageHeader eyebrow="Working with a client" title="Engagement Responsibilities" intro="Training and templates for each stage of an engagement, from the first meeting to handoff." />
       <div role="group" aria-label="Choose a section" className="inline-flex rounded-full border border-navy p-1">
         {opts.map((o) => (
           <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => setView(o.id)}
@@ -333,23 +417,32 @@ export function ResourceDetail({ id, onClose }) {
 
 /* ───────── National Opportunities ───────── */
 export function National() {
-  const f = useForm('mentor', { name: '', email: '', chapter: '', expertise: '', consent: false }, (v) => {
-    const e = {}
-    if (!v.name.trim()) e.name = 'Enter your name.'
-    if (!EMAIL_RE.test(v.email)) e.email = 'Enter a valid email address, like name@example.com.'
-    if (!v.chapter.trim()) e.chapter = 'Enter your chapter and graduation year.'
-    if (v.expertise.trim().length < 10) e.expertise = 'Tell us a little about how you could help (at least 10 characters).'
-    if (!v.consent) e.consent = 'Please confirm you agree to be listed.'
-    return e
-  })
   return (
     <div className="space-y-14">
-      <PageHeader eyebrow="Beyond your chapter" title="National Opportunities" intro="Ways to get involved with CYC National, meet national leadership, and learn from alumni." />
-      <SampleNote>Descriptions here are proposed. CYC still needs to confirm the opportunities, who leads them, and how members apply.</SampleNote>
+      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
+        <PageHeader eyebrow="Beyond your chapter" title="National Opportunities" intro="Events to show up for, ways to get involved with CYC National, and how to meet CYC alumni." />
+        <Photo src={imgPanel} alt="Two speakers on stage at a CYC event" ratio="aspect-[4/3]" />
+      </div>
+
+      <section aria-labelledby="nat-cal">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-cal">Calendar of events</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Civic conversations bring in great speakers, and we want members to show up. The national team will keep this calendar current.</p>
+        <div className="mt-4"><SampleNote>These are sample entries. Real dates and sign-up links will be added by the national team.</SampleNote></div>
+        <ul className="mt-6 grid gap-5 md:grid-cols-2">
+          {EVENTS.map((e) => (
+            <li key={e.id} className="rounded-2xl border border-slate-200 p-6">
+              <Tag>{e.type}</Tag>
+              <h3 className="mt-3 font-serif text-xl italic font-semibold text-navy">{e.title}</h3>
+              <p className="mt-1 text-sm text-slate-600">{e.date}</p>
+              <p className="mt-2 text-slate-700">{e.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="nat-opp">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-opp">Get involved</span></Heading>
-        <ul className="mt-5 grid gap-5 md:grid-cols-3">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-opp">Get involved with nationals</span></Heading>
+        <ul className="mt-5 grid gap-5 md:grid-cols-2">
           {OPPORTUNITIES.map((o) => (
             <li key={o.id} className="rounded-2xl border border-slate-200 p-6">
               <h3 className="font-serif text-xl italic font-semibold text-navy">{o.title}</h3>
@@ -358,64 +451,13 @@ export function National() {
             </li>
           ))}
         </ul>
+        <p className="mt-5 text-slate-700">Want to meet the people behind CYC? <ExtLink href={resolveUrl('public:leadership')} label="See the leadership team on the CYC website" /></p>
       </section>
 
-      <section aria-labelledby="nat-lead">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-lead">National leadership</span></Heading>
-        <p className="mt-2 text-slate-700">Names and contact information to be provided by CYC.</p>
-        <ul className="mt-5 grid gap-5 md:grid-cols-3">
-          {NATIONAL_LEADERS.map((l) => (
-            <li key={l.id} className="rounded-2xl border border-slate-200 p-6">
-              <p className="font-serif text-xl italic font-semibold text-navy">{l.name}</p>
-              <p className="mt-1 text-slate-700">{l.role}</p>
-              <p className="mt-2 text-sm text-slate-600">{l.contact}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="nat-alum">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-alum">Alumni mentors</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">CYC alumni who have offered to be a resource for current members. Listings below are samples of how the directory could look.</p>
-        <ul className="mt-5 grid gap-5 md:grid-cols-3">
-          {ALUMNI.map((a) => (
-            <li key={a.id} className="rounded-2xl border border-slate-200 p-6">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-navy-50"><Emblem className="h-7 w-7 text-navy/60" /></div>
-              <p className="font-serif text-xl italic font-semibold text-navy">{a.name}</p>
-              <p className="text-sm text-slate-600">{a.chapter} · {a.year}</p>
-              <p className="mt-3 text-slate-700">{a.work}</p>
-              <p className="mt-1 text-sm text-slate-600">Can help with: {a.help}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-8 max-w-2xl rounded-3xl bg-navy-50 p-7">
-          <Heading as="h3" className="text-2xl">Are you a CYC alumnus or alumna?</Heading>
-          <p className="mt-2 text-slate-700">Offer to be a resource or mentor for current members.</p>
-          <div className="mt-4"><SampleNote>This form is a demo. Nothing is sent or stored, and the process for adding alumni to the directory has not been decided.</SampleNote></div>
-          <div className="mt-5">
-            {f.done ? (
-              <DemoConfirmation title="Demo only: nothing was sent." onReset={f.reset} resetLabel="Start over">In the finished hub, your offer would go to the team that manages the alumni network for review before you appear in the directory.</DemoConfirmation>
-            ) : (
-              <form noValidate onSubmit={f.submit} className="space-y-4">
-                <Field label="Your name" id={f.id('name')} error={f.errors.name}><input id={f.id('name')} value={f.values.name} onChange={f.set('name')} autoComplete="name" {...aria(f.id('name'), f.errors.name)} className={inputCls(f.errors.name)} /></Field>
-                <Field label="Email" id={f.id('email')} error={f.errors.email}><input id={f.id('email')} type="email" value={f.values.email} onChange={f.set('email')} autoComplete="email" {...aria(f.id('email'), f.errors.email)} className={inputCls(f.errors.email)} /></Field>
-                <Field label="Chapter and graduation year" id={f.id('chapter')} error={f.errors.chapter}><input id={f.id('chapter')} value={f.values.chapter} onChange={f.set('chapter')} {...aria(f.id('chapter'), f.errors.chapter)} className={inputCls(f.errors.chapter)} /></Field>
-                <Field label="How could you help current members?" id={f.id('expertise')} error={f.errors.expertise} hint="For example: career advice, industry insight, or engagement experience.">
-                  <textarea id={f.id('expertise')} rows={4} value={f.values.expertise} onChange={f.set('expertise')} {...aria(f.id('expertise'), f.errors.expertise)} className={inputCls(f.errors.expertise)} />
-                </Field>
-                <div>
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input id={f.id('consent')} type="checkbox" checked={f.values.consent} onChange={f.set('consent')} {...aria(f.id('consent'), f.errors.consent)} className="mt-1.5 h-5 w-5 accent-[#232D63]" />
-                    <span>I agree to have my name and the details above shown to CYC members.</span>
-                  </label>
-                  {f.errors.consent && <p id={`${f.id('consent')}-err`} className="mt-1 text-sm font-medium text-red-700">{f.errors.consent}</p>}
-                </div>
-                <Button type="submit">Submit demo offer</Button>
-              </form>
-            )}
-          </div>
-        </div>
+      <section aria-labelledby="nat-alum" className="rounded-3xl bg-navy-50 p-7 md:p-10">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-alum">Connect with CYC alumni</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">The best place to find alumni is LinkedIn, because it is always the most up to date. Once you have added CYC to your profile, you can search for people who list CYC, filter by your school, and narrow by industry.</p>
+        <p className="mt-3 text-sm text-slate-600">Step-by-step directions from the national team are coming.</p>
       </section>
     </div>
   )
@@ -426,7 +468,7 @@ export function LeadershipTools({ leader }) {
   const f = useForm('report', { newMembers: '', activeMembers: '', clients: '', other: '' }, (v) => {
     const e = {}
     REPORT_FIELDS.forEach((fl) => {
-      if (v[fl.id] === '' ) e[fl.id] = 'Enter a number (0 or more).'
+      if (v[fl.id] === '') e[fl.id] = 'Enter a number (0 or more).'
       else if (!/^\d+$/.test(v[fl.id])) e[fl.id] = 'Use whole numbers only.'
     })
     return e
@@ -452,7 +494,7 @@ export function LeadershipTools({ leader }) {
                   <input type="checkbox" className="mt-1.5 h-5 w-5 accent-[#232D63]" checked={!!leader.done[t.id]} onChange={() => leader.toggle(t.id)} />
                   <span><span className="font-semibold">{t.title}</span><span className="block text-sm text-slate-600">{t.note}</span></span>
                 </label>
-                {t.link && <p className="mt-2 pl-8"><ExtLink href={CLIENT_AGREEMENT_URL} label={t.link.label} soon="Client DocuSign link coming soon." /></p>}
+                {t.link && <p className="mt-2 pl-8"><ExtLink href={t.link.url} label={t.link.label} /></p>}
               </div>
             </li>
           ))}
@@ -464,14 +506,14 @@ export function LeadershipTools({ leader }) {
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 p-6">
             <h3 className="font-serif text-xl italic font-semibold text-navy">Business Analysts</h3>
-            <p className="mt-2 text-slate-700">Each new BA signs the <strong>Volunteer Agreement</strong>. Leadership sends it by DocuSign.</p>
+            <p className="mt-2 text-slate-700">Each new BA signs the <strong>Volunteer Agreement</strong>. Chapter presidents send it by DocuSign. Members confirm in the hub, but there is no way to see whether they finished, so check with your members.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 p-6">
             <h3 className="font-serif text-xl italic font-semibold text-navy">Clients</h3>
-            <p className="mt-2 text-slate-700">Each client signs the <strong>Service Agreement</strong>, and optionally an <strong>NDA</strong>, through a DocuSign link. Open it from the checklist above, share it with the client, then check the box when they have signed.</p>
+            <p className="mt-2 text-slate-700">Each client signs the <strong>Service Agreement</strong>, and optionally an <strong>NDA</strong>, through a DocuSign link. Check the box in the checklist above once they have signed.</p>
           </div>
         </div>
-        <p className="mt-4 text-sm text-slate-600">Forms are signed in DocuSign, not on this site. The checkbox only reminds you on this device that the step is done.</p>
+        <p className="mt-4"><ExtLink href={DOCUSIGN_GUIDE_URL} label="DocuSign guide for chapter presidents" /></p>
       </section>
 
       <section aria-labelledby="ld-report" className="max-w-2xl">
@@ -501,12 +543,18 @@ export function LeadershipTools({ leader }) {
 /* ───────── Social Media ───────── */
 export function Social() {
   return (
-    <div className="space-y-10">
-      <PageHeader eyebrow="Represent CYC well" title="Social Media" intro="Where to follow CYC, how to post responsibly, and how your chapter can share its work for national to feature." />
-      <SampleNote>Account links and brand materials are placeholders until CYC confirms them. The posting guidelines below are proposed, not official policy.</SampleNote>
+    <div className="space-y-12">
+      <PageHeader eyebrow="Represent CYC well" title="Social Media" intro="Follow CYC, share your chapter’s moments for national to feature, and use the brand materials." />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Photo src={imgTables} alt="Members drawing together at a long table" ratio="aspect-square" pos="object-[50%_40%]" />
+        <Photo src={imgGroup} alt="Members holding up their drawings and smiling" ratio="aspect-square" />
+        <Photo src={imgIce} alt="Three CYC members posing with a hand-drawn ice cream cone" ratio="aspect-square" />
+      </div>
+
       <section aria-labelledby="so-acc">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="so-acc">Official accounts</span></Heading>
-        <ul className="mt-5 grid gap-5 md:grid-cols-3">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="so-acc">Follow CYC</span></Heading>
+        <div className="mt-4"><SampleNote>Account links are placeholders until they are added. Live feeds could be shown here later.</SampleNote></div>
+        <ul className="mt-6 grid gap-5 md:grid-cols-3">
           {SOCIAL.accounts.map((a) => (
             <li key={a.platform} className="rounded-2xl border border-slate-200 p-6">
               <h3 className="font-serif text-xl italic font-semibold text-navy">{a.platform}</h3>
@@ -516,130 +564,71 @@ export function Social() {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="so-g" className="rounded-3xl bg-navy-50 p-7">
-        <Heading as="h2" className="text-2xl"><span id="so-g">Proposed posting guidelines</span></Heading>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-800">{SOCIAL.guidelines.map((g) => <li key={g}>{g}</li>)}</ul>
+
+      <section aria-labelledby="so-share" className="rounded-3xl bg-navy-50 p-7 md:p-10">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="so-share">Share your chapter’s content</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Send photos, videos, and stories to the national team to consider featuring. Upload them to the shared folder.</p>
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-slate-800">{SOCIAL.shareTips.map((t) => <li key={t}>{t}</li>)}</ul>
+        {UPLOAD_FOLDER_URL
+          ? <Button href={UPLOAD_FOLDER_URL} target="_blank" rel="noreferrer" className="mt-6">Open the upload folder<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
+          : <div role="status" className="mt-6 max-w-xl rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-semibold">Upload folder coming soon</p><p className="mt-1 text-sm">The shared folder for chapter content has not been set up yet.</p></div>}
+        <p className="mt-4 text-sm text-slate-700">Posting guidelines for everyone are on <strong>Member Expectations</strong>.</p>
       </section>
-      <SocialSubmit />
+
       <section aria-labelledby="so-a">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="so-a">Brand and posting materials</span></Heading>
-        <ul className="mt-5 grid gap-5 md:grid-cols-3">
-          {SOCIAL.assets.map((a) => (
-            <li key={a.title} className="rounded-2xl border border-slate-200 p-6">
-              <div className="mb-3 flex items-center justify-between gap-2"><Badge availability={a.availability} /><span className="text-sm text-slate-600">{a.format}</span></div>
-              <h3 className="font-serif text-xl italic font-semibold text-navy">{a.title}</h3>
-              <p className="mt-3 text-sm text-slate-600">Not yet available to open.</p>
-            </li>
-          ))}
+        <ul className="mt-5 grid gap-5 md:grid-cols-2">
+          <li className="rounded-2xl border border-slate-200 p-6">
+            <div className="mb-3"><Badge availability="available" /></div>
+            <h3 className="font-serif text-xl italic font-semibold text-navy">CYC brand booklet</h3>
+            <p className="mt-2 text-slate-700">Logos, colors, and guidance for using the CYC brand.</p>
+            <p className="mt-3"><ExtLink href={BRAND_BOOKLET_URL} label="Open the brand booklet" /></p>
+          </li>
+          <li className="rounded-2xl border border-slate-200 p-6">
+            <div className="mb-3"><Badge availability="awaiting" /></div>
+            <h3 className="font-serif text-xl italic font-semibold text-navy">Photo release form for clients</h3>
+            <p className="mt-2 text-slate-700">A form for clients to allow photos to be shared.</p>
+            <p className="mt-3 text-sm text-slate-600">Not yet available to open.</p>
+          </li>
         </ul>
       </section>
     </div>
   )
 }
 
-const CONTENT_TYPES = ['Photo(s)', 'Video', 'Written story or quote', 'Event announcement', 'Other']
-const MAX_MB = 25
-
-function SocialSubmit() {
-  const [files, setFiles] = useState([])
-  const [fileErr, setFileErr] = useState()
-  const f = useForm('social', { chapter: '', name: '', email: '', type: '', desc: '', consent: false }, (v) => {
-    const e = {}
-    if (!v.chapter) e.chapter = 'Choose your chapter.'
-    if (!v.name.trim()) e.name = 'Enter a contact name.'
-    if (!EMAIL_RE.test(v.email)) e.email = 'Enter a valid email address, like name@example.com.'
-    if (!v.type) e.type = 'Choose a content type.'
-    if (v.desc.trim().length < 10) e.desc = 'Describe the content in at least 10 characters.'
-    if (!v.consent) e.consent = 'Please confirm permission before submitting.'
-    return e
-  })
-  const pick = (e) => {
-    const list = [...e.target.files]
-    const big = list.filter((x) => x.size > MAX_MB * 1024 * 1024)
-    setFiles(list.filter((x) => x.size <= MAX_MB * 1024 * 1024))
-    setFileErr(big.length ? `${big.map((x) => x.name).join(', ')} is over ${MAX_MB} MB and was not added.` : undefined)
-  }
-  const reset = () => { f.reset(); setFiles([]); setFileErr() }
-  const { values: v, errors: er, id } = f
-  return (
-    <section aria-labelledby="so-sub" className="max-w-2xl rounded-3xl border border-slate-200 p-7">
-      <Heading as="h2" className="text-2xl sm:text-3xl"><span id="so-sub">Share your chapter’s content</span></Heading>
-      <p className="mt-2 text-slate-700">Send photos, videos, stories, or event news for the national team to consider featuring on CYC’s channels.</p>
-      <div className="mt-4"><SampleNote>This form is a demo. Files you choose stay on your device and nothing is uploaded or sent. Who reviews submissions and how content is approved are still to be decided.</SampleNote></div>
-      <div className="mt-6">
-        {f.done ? (
-          <DemoConfirmation title="Demo only: nothing was uploaded or sent." onReset={reset} resetLabel="Submit another">In the finished hub, your chapter’s content ({files.length} file{files.length === 1 ? '' : 's'} selected) would go to the national team for review. Submitting would not guarantee a post.</DemoConfirmation>
-        ) : (
-          <form noValidate onSubmit={f.submit} className="space-y-5">
-            <Field label="Your chapter" id={id('chapter')} error={er.chapter}>
-              <select id={id('chapter')} value={v.chapter} onChange={f.set('chapter')} {...aria(id('chapter'), er.chapter)} className={inputCls(er.chapter)}>
-                <option value="">Select your chapter</option>{CHAPTERS.map((c) => <option key={c.id}>{c.name} (sample)</option>)}
-              </select>
-            </Field>
-            <Field label="Contact name" id={id('name')} error={er.name}><input id={id('name')} value={v.name} onChange={f.set('name')} autoComplete="name" {...aria(id('name'), er.name)} className={inputCls(er.name)} /></Field>
-            <Field label="Contact email" id={id('email')} error={er.email}><input id={id('email')} type="email" value={v.email} onChange={f.set('email')} autoComplete="email" {...aria(id('email'), er.email)} className={inputCls(er.email)} /></Field>
-            <Field label="Type of content" id={id('type')} error={er.type}>
-              <select id={id('type')} value={v.type} onChange={f.set('type')} {...aria(id('type'), er.type)} className={inputCls(er.type)}>
-                <option value="">Select a type</option>{CONTENT_TYPES.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </Field>
-            <Field label="Caption or description" id={id('desc')} error={er.desc} hint="Who or what is shown, when it happened, and anything you’d like said.">
-              <textarea id={id('desc')} rows={4} value={v.desc} onChange={f.set('desc')} {...aria(id('desc'), er.desc)} className={inputCls(er.desc)} />
-            </Field>
-            <Field label="Files (optional)" id={id('files')} error={fileErr} hint={`Images or video, up to ${MAX_MB} MB each. Not uploaded in this prototype.`}>
-              <input id={id('files')} type="file" multiple accept="image/*,video/*,.pdf" onChange={pick} {...aria(id('files'), fileErr)} className="block w-full text-base file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-5 file:py-2.5 file:font-semibold file:text-white hover:file:bg-navy-700" />
-            </Field>
-            {files.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700" aria-label="Selected files">{files.map((x) => <li key={x.name}>{x.name} ({(x.size / 1024 / 1024).toFixed(1)} MB)</li>)}</ul>}
-            <div>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input id={id('consent')} type="checkbox" checked={v.consent} onChange={f.set('consent')} {...aria(id('consent'), er.consent)} className="mt-1.5 h-5 w-5 accent-[#232D63]" />
-                <span>I have permission from everyone shown or named, including clients, to share this content. It contains no confidential client information.</span>
-              </label>
-              {er.consent && <p id={`${id('consent')}-err`} className="mt-1 text-sm font-medium text-red-700">{er.consent}</p>}
-            </div>
-            <Button type="submit">Submit demo content</Button>
-          </form>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/* ───────── Dues ───────── */
-export function Dues({ go }) {
+/* ───────── Financials ───────── */
+export function Financials() {
   const [open, setOpen] = useState(null)
-  const [ch, setCh] = useState(CHAPTERS[0].id)
-  const chapter = CHAPTERS.find((c) => c.id === ch)
-  const Row = ([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr]"><dt className="font-semibold text-ink">{k}</dt><dd className="text-slate-700">{v}</dd></div>
+  const Row = ([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[16rem_1fr]"><dt className="font-semibold text-ink">{k}</dt><dd className="text-slate-700">{v}</dd></div>
   return (
-    <div className="space-y-10">
-      <PageHeader eyebrow="Membership" title="Dues" intro="Dues are set by each chapter. Choose your chapter to see what applies to you." />
-      <SampleNote>Amounts and dates are placeholders for each chapter to confirm. Payments cannot be made or tracked in this prototype.</SampleNote>
-      <div className="max-w-md">
-        <Field label="Your chapter" id="du-ch">
-          <select id="du-ch" value={ch} onChange={(e) => setCh(e.target.value)} className={inputCls()}>{CHAPTERS.map((c) => <option key={c.id} value={c.id}>{c.name} (sample)</option>)}</select>
-        </Field>
-      </div>
-      <section className="rounded-3xl border border-slate-200 p-7" aria-labelledby="du-h">
-        <p className="text-xs font-bold uppercase tracking-widest text-navy">Chapter-specific · sample record</p>
-        <Heading as="h2" className="mt-1 text-2xl"><span id="du-h">{chapter.name}</span></Heading>
-        <dl className="mt-4 divide-y divide-slate-200">{DUES.chapterFacts.map(Row)}</dl>
-        <p className="mt-6 text-xs font-bold uppercase tracking-widest text-navy">How to pay · national</p>
-        <dl className="mt-2 divide-y divide-slate-200">{DUES.paymentFacts.map(Row)}</dl>
-        {GIVEBUTTER_URL ? (
-          <Button href={GIVEBUTTER_URL} target="_blank" rel="noreferrer" className="mt-5">Pay dues on Givebutter<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
+    <div className="space-y-12">
+      <PageHeader eyebrow="Membership" title="Financials" intro="How to pay chapter dues and how to get reimbursed for CYC activities." />
+
+      <section className="rounded-3xl border border-slate-200 p-7" aria-labelledby="fi-dues">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="fi-dues">Dues</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Your chapter sets its own dues. Everyone pays through the same CYC donation page, so there is no new account to create.</p>
+        <ol className="mt-5 list-decimal space-y-2 pl-6 text-slate-800">{FINANCIALS.duesSteps.map((s) => <li key={s}>{s}</li>)}</ol>
+        {DONATE_URL ? (
+          <Button href={DONATE_URL} target="_blank" rel="noreferrer" className="mt-6">Open the CYC donation page<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
         ) : (
-          <div role="status" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-            <p className="font-semibold">Payment link coming soon</p>
-            <p className="mt-1 text-sm">Dues are paid through Givebutter. The link has not been added yet, so ask your chapter leadership for it.</p>
+          <div role="status" className="mt-6 max-w-xl rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <p className="font-semibold">Donation page link coming soon</p>
+            <p className="mt-1 text-sm">The link to the existing CYC donation page has not been added yet. Ask your chapter leadership in the meantime.</p>
           </div>
         )}
-        <Button variant="secondary" className="mt-5" onClick={() => go('chapter')}>Find your chapter’s contacts <Arrow /></Button>
       </section>
-      <section aria-labelledby="du-f">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="du-f">Dues questions</span></Heading>
+
+      <section className="rounded-3xl bg-navy-50 p-7" aria-labelledby="fi-reimb">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="fi-reimb">Reimbursements</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">How to get reimbursed for a CYC engagement, event, or outing. A clearer list of what is and is not covered is being prepared.</p>
+        <div className="mt-4"><SampleNote>These are placeholders until the national team provides the rules and process.</SampleNote></div>
+        <dl className="mt-4 divide-y divide-slate-300">{FINANCIALS.reimbursementPoints.map(Row)}</dl>
+      </section>
+
+      <section aria-labelledby="fi-q">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="fi-q">Questions</span></Heading>
         <div className="mt-5 space-y-3">
-          {DUES.faqs.map((x, i) => <Accordion key={x.q} id={`dues-${i}`} title={x.q} open={open === i} onToggle={() => setOpen(open === i ? null : i)}><p className="text-slate-700">{x.a}</p></Accordion>)}
+          {FINANCIALS.faqs.map((x, i) => <Accordion key={x.q} id={`fin-${i}`} title={x.q} open={open === i} onToggle={() => setOpen(open === i ? null : i)}><p className="text-slate-700">{x.a}</p></Accordion>)}
         </div>
       </section>
     </div>
@@ -647,6 +636,69 @@ export function Dues({ go }) {
 }
 
 /* ───────── Find a CYC Chapter ───────── */
+const projection = geoAlbersUsa().scale(1300).translate([487.5, 305])
+const FULL = { x: 0, y: 0, w: US_VIEW.w, h: US_VIEW.h }
+
+function ChapterMap({ chapters, selected, onSelect }) {
+  const [view, setView] = useState(FULL)
+  const [hover, setHover] = useState(null)
+  const drag = useRef(null)
+  const pins = chapters.map((c) => ({ ...c, xy: projection([c.lng, c.lat]) })).filter((c) => c.xy)
+  const zoom = (k) => setView((v) => {
+    const w = Math.min(FULL.w, Math.max(FULL.w / 6, v.w * k)); const h = w * (FULL.h / FULL.w)
+    const x = Math.min(FULL.w - w, Math.max(0, v.x + (v.w - w) / 2)); const y = Math.min(FULL.h - h, Math.max(0, v.y + (v.h - h) / 2))
+    return { x, y, w, h }
+  })
+  const focusPin = (c) => {
+    onSelect(c.id)
+    const w = FULL.w / 2.5; const h = w * (FULL.h / FULL.w)
+    setView({ x: Math.min(FULL.w - w, Math.max(0, c.xy[0] - w / 2)), y: Math.min(FULL.h - h, Math.max(0, c.xy[1] - h / 2)), w, h })
+  }
+  const onDown = (e) => { if (e.target.closest('[data-pin]')) return; drag.current = { x: e.clientX, y: e.clientY, v: view }; e.currentTarget.setPointerCapture(e.pointerId) }
+  const onMove = (e) => {
+    if (!drag.current) return
+    const r = e.currentTarget.getBoundingClientRect(); const d = drag.current
+    const nx = d.v.x - ((e.clientX - d.x) / r.width) * d.v.w; const ny = d.v.y - ((e.clientY - d.y) / r.height) * d.v.h
+    setView({ ...d.v, x: Math.min(FULL.w - d.v.w, Math.max(0, nx)), y: Math.min(FULL.h - d.v.h, Math.max(0, ny)) })
+  }
+  const shown = hover || selected
+  const tip = pins.find((p) => p.id === shown)
+  const scale = view.w / FULL.w
+  return (
+    <div className="mx-auto max-w-4xl rounded-3xl bg-navy p-3 sm:p-5">
+      <div className="relative overflow-hidden rounded-2xl">
+        <svg viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="group" aria-label="Map of CYC chapters. Each orange pin is a chapter." className="block h-auto w-full touch-none cursor-grab select-none active:cursor-grabbing"
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null }}>
+          <path d={US_PATH} fill="#fff" stroke="#DDE3F1" strokeWidth={1 * scale} />
+          {pins.map((c) => {
+            const on = c.id === selected
+            return (
+              <g key={c.id} data-pin tabIndex={0} role="button" aria-label={`${c.name}, ${c.school} (sample pin)`} aria-pressed={on}
+                onClick={() => focusPin(c)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusPin(c) } }}
+                onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(c.id)} onBlur={() => setHover(null)} className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-[#2F6FEB]">
+                <circle cx={c.xy[0]} cy={c.xy[1]} r={(on ? 15 : 12) * Math.max(scale, 0.35)} fill="#E07050" stroke={on ? '#232D63' : '#fff'} strokeWidth={(on ? 4 : 2.5) * Math.max(scale, 0.35)} />
+              </g>
+            )
+          })}
+        </svg>
+        {tip && (
+          <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl bg-white px-3 py-2 text-sm shadow-lg ring-1 ring-slate-200"
+            style={{ left: `${((tip.xy[0] - view.x) / view.w) * 100}%`, top: `calc(${((tip.xy[1] - view.y) / view.h) * 100}% - 14px)` }}>
+            <p className="font-semibold text-navy">{tip.name}</p>
+            <p className="text-slate-600">{tip.school} · sample</p>
+          </div>
+        )}
+        <div className="absolute right-3 top-3 flex flex-col gap-2">
+          {[['Zoom in', '+', () => zoom(0.6)], ['Zoom out', '−', () => zoom(1 / 0.6)], ['Reset map', '⟲', () => setView(FULL)]].map(([label, glyph, fn]) => (
+            <button key={label} type="button" aria-label={label} onClick={fn} className="h-10 w-10 rounded-full bg-white text-xl font-bold text-navy shadow ring-1 ring-slate-200 hover:bg-navy-50">{glyph}</button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-blue-100">Hover or focus a pin to see the chapter, click it to open details. Drag to move the map. Pin positions are samples.</p>
+    </div>
+  )
+}
+
 export function Chapter() {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(CHAPTERS[0].id)
@@ -661,8 +713,9 @@ export function Chapter() {
   ]
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="Look up any CYC chapter, including your own, to find its website and who to contact." />
-      <SampleNote>These chapter records are samples. Bracketed details are placeholders until each chapter verifies them. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
+      <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="Find any CYC chapter, including your own, to see its website and who to contact." />
+      <ChapterMap chapters={CHAPTERS} selected={sel} onSelect={setSel} />
+      <SampleNote>These chapter records and pins are samples. Bracketed details are placeholders until each chapter verifies them. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
       <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
         <div>
           <Field label="Search chapters" id="ch-q"><input id="ch-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chapter or school name" className={inputCls()} /></Field>
@@ -715,9 +768,21 @@ export function Help() {
     return e
   })
   const { id, errors: er, values: v } = f
+  const submit = (e) => {
+    e.preventDefault()
+    const errs = {}
+    if (!v.name.trim()) errs.name = 1
+    if (!EMAIL_RE.test(v.email)) errs.email = 1
+    if (!v.topic) errs.topic = 1
+    if (v.message.trim().length < 10) errs.message = 1
+    f.submit(e)
+    if (Object.keys(errs).length) return
+    const body = `${v.message}\n\nFrom: ${v.name} (${v.email})`
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Member Hub: ${v.topic}`)}&body=${encodeURIComponent(body)}`
+  }
   return (
     <div className="space-y-12">
-      <PageHeader eyebrow="Help" title="Questions, answered" intro="Find quick answers, or send a sample support message." />
+      <PageHeader eyebrow="Help" title="Questions, answered" intro="Find quick answers, or email the national team." />
       <section aria-labelledby="faq-h">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="faq-h">Frequently asked questions</span></Heading>
         <div className="mt-5 space-y-3">
@@ -725,13 +790,17 @@ export function Help() {
         </div>
       </section>
       <section aria-labelledby="sup-h" className="max-w-2xl">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="sup-h">Contact support</span></Heading>
-        <div className="mt-4"><SampleNote>This form is a demo. Nothing you enter is sent or stored, and no support contact has been assigned yet.</SampleNote></div>
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="sup-h">Contact us</span></Heading>
+        <p className="mt-2 text-slate-700">Questions go to the national leadership team at <a className="font-semibold text-navy underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Fill this in and your email app will open with your message ready to send.</p>
         <div className="mt-6">
           {f.done ? (
-            <DemoConfirmation title="Demo only: your message was not sent." onReset={f.reset} resetLabel="Start another">In the finished hub, this is where you would see confirmation that your request reached the support team.</DemoConfirmation>
+            <div role="status" className="rounded-2xl border border-green-300 bg-green-50 p-5">
+              <p className="font-serif text-xl italic text-navy">Your email app should be opening.</p>
+              <p className="mt-2 text-slate-800">Send the message from your email app. If nothing opened, write to {CONTACT_EMAIL} directly.</p>
+              <Button variant="secondary" className="mt-4" onClick={f.reset}>Write another</Button>
+            </div>
           ) : (
-            <form noValidate onSubmit={f.submit} className="space-y-5">
+            <form noValidate onSubmit={submit} className="space-y-5">
               <Field label="Your name" id={id('name')} error={er.name}><input id={id('name')} value={v.name} onChange={f.set('name')} autoComplete="name" {...aria(id('name'), er.name)} className={inputCls(er.name)} /></Field>
               <Field label="Email" id={id('email')} error={er.email}><input id={id('email')} type="email" value={v.email} onChange={f.set('email')} autoComplete="email" {...aria(id('email'), er.email)} className={inputCls(er.email)} /></Field>
               <Field label="Topic" id={id('topic')} error={er.topic}>
@@ -740,7 +809,7 @@ export function Help() {
                 </select>
               </Field>
               <Field label="How can we help?" id={id('message')} error={er.message}><textarea id={id('message')} rows={5} value={v.message} onChange={f.set('message')} {...aria(id('message'), er.message)} className={inputCls(er.message)} /></Field>
-              <Button type="submit">Submit demo message</Button>
+              <Button type="submit">Open email to send</Button>
             </form>
           )}
         </div>
@@ -753,10 +822,22 @@ export function Help() {
 export function SignInDialog({ open, onClose, onPreview }) {
   return (
     <Dialog open={open} onClose={onClose} title="Member sign in" description="Prototype preview">
-      <p className="text-slate-800">Sign-in is not connected in this prototype, so there is nothing to enter here. To see how the hub would look and feel, open the preview.</p>
+      <p className="text-slate-800">In the finished hub, members sign in with their Google account and access is limited to CYC members. Sign-in is not connected in this prototype, so no account or password is needed.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={onPreview}>Preview member experience</Button>
+        <Button onClick={onPreview}>Sign in with Google (preview)</Button>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
+      </div>
+    </Dialog>
+  )
+}
+
+export function AnnouncementDialog({ open, onClose, onView }) {
+  return (
+    <Dialog open={open} onClose={onClose} title={ANNOUNCEMENT.title} description="Announcement">
+      <p className="text-slate-800">{ANNOUNCEMENT.text}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button onClick={onView}>View opportunities</Button>
+        <Button variant="secondary" onClick={onClose}>Close</Button>
       </div>
     </Dialog>
   )
