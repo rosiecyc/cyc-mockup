@@ -21,7 +21,7 @@ export const FUNDRAISING_DECK = {
 }
 // Still needed from CYC (null shows "coming soon"):
 export const DONATE_URL = 'https://consultyourcommunity.org/love/donate/'
-export const INTRO_VIDEO = { watch: 'https://www.youtube.com/watch?v=PmY_d0iaSBY', embed: 'https://www.youtube-nocookie.com/embed/PmY_d0iaSBY' }
+export const INTRO_VIDEO = { watch: 'https://www.youtube.com/watch?v=9jGlfpLikJE', embed: 'https://www.youtube-nocookie.com/embed/9jGlfpLikJE' }
 export const WHAT_IS_CYC_DECK = null         // { open, embed } once provided
 export const TRAINING_GUIDE_DECK = null      // { open, embed } once provided
 export const UPLOAD_FOLDER_URL = null        // shared folder where chapters upload social content
