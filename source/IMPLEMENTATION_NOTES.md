@@ -84,3 +84,8 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 
 ### Still needed to fill in (`src/data.js`)
 `DONATE_URL` (CYC donation page), `INTRO_VIDEO_URL`, `WHAT_IS_CYC_DECK`, `TRAINING_GUIDE_DECK`, `UPLOAD_FOLDER_URL`, `MGMT_CONSULTED_URL`, real chapter data and map coordinates, real calendar events, social account links, reimbursement rules, alumni LinkedIn directions.
+
+## Round 5 updates
+- Find a CYC Chapter now lists the 27 real chapters. Pins sit at approximate campus towns. Websites, advisors, leadership, and resources stay as "details to be verified".
+- Intro video (YouTube) is embedded in Start Here, "Welcome" step.
+- The donation page link is on the Financials tab.

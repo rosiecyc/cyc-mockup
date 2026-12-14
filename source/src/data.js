@@ -19,9 +19,9 @@ export const FUNDRAISING_DECK = {
   open: 'https://docs.google.com/presentation/d/1SjoNjpRo6TYR-c-m1fRcbEPMlhgAyTMx90QPUY5SqAg/edit?usp=drive_link',
   embed: 'https://docs.google.com/presentation/d/1SjoNjpRo6TYR-c-m1fRcbEPMlhgAyTMx90QPUY5SqAg/embed?start=false&loop=false&delayms=3000',
 }
-// Still needed from CYC:
-export const DONATE_URL = null               // existing "Donate CYC" page on the national site (dues)
-export const INTRO_VIDEO_URL = null          // intro video from national
+// Still needed from CYC (null shows "coming soon"):
+export const DONATE_URL = 'https://consultyourcommunity.org/love/donate/'
+export const INTRO_VIDEO = { watch: 'https://www.youtube.com/watch?v=PmY_d0iaSBY', embed: 'https://www.youtube-nocookie.com/embed/PmY_d0iaSBY' }
 export const WHAT_IS_CYC_DECK = null         // { open, embed } once provided
 export const TRAINING_GUIDE_DECK = null      // { open, embed } once provided
 export const UPLOAD_FOLDER_URL = null        // shared folder where chapters upload social content
@@ -75,12 +75,13 @@ export const STEPS = [
   {
     id: 'welcome', title: 'Welcome to Nationals',
     body: 'CYC connects college student volunteers with small businesses through pro bono consulting. Chapters differ in the businesses they serve, but all share one mission. Start with a quick introduction to CYC National.',
-    resource: { title: 'Intro to CYC (video, under 2 minutes)', format: 'Video', availability: 'awaiting', note: 'A short welcome video from national is planned. It has not been recorded yet.' },
+    resource: { title: 'Intro to CYC (video)', format: 'Video', availability: 'available', note: 'Watch the intro video below.' },
     links: [
       { label: 'Meet the leadership team', url: 'public:leadership' },
       { label: 'CYC resources and perks (including Canva Pro)', url: 'https://docs.google.com/spreadsheets/d/1SzUTrTEBMEhOJsDFUZqvrspwtVRoPU8XNr0-5p2XdG0/edit?gid=0#gid=0' },
     ],
     embed: 'whatIsCyc',
+    video: true,
     extra: 'Who is who: every chapter has a Chapter Advisor in addition to student leadership. You can find yours on the Find a CYC Chapter tab.',
   },
   {
@@ -276,12 +277,35 @@ export const IMPACT = {
 }
 
 /* ───────── Chapters (sample records only) ───────── */
+// Chapter names and campus locations. Websites, advisors, leadership, and resources still need to be verified per chapter.
 export const CHAPTERS = [
-  { id: 'c1', name: 'Example University Chapter', school: 'Example University', location: 'Sample location A', lng: -87.63, lat: 41.88 },
-  { id: 'c2', name: 'Sample State Chapter', school: 'Sample State University', location: 'Sample location B', lng: -84.39, lat: 33.75 },
-  { id: 'c3', name: 'Placeholder College Chapter', school: 'Placeholder College', location: 'Sample location C', lng: -71.06, lat: 42.36 },
-  { id: 'c4', name: 'Demo Institute Chapter', school: 'Demo Institute', location: 'Sample location D', lng: -122.27, lat: 37.8 },
-  { id: 'c5', name: 'Sample Tech Chapter', school: 'Sample Tech', location: 'Sample location E', lng: -97.74, lat: 30.27 },
+  { id: 'c1', name: 'American University', school: 'American University', lng: -77.0886, lat: 38.9366 },
+  { id: 'c2', name: 'Baruch College', school: 'Baruch College', lng: -73.9833, lat: 40.7403 },
+  { id: 'c3', name: 'Binghamton', school: 'Binghamton', lng: -75.9697, lat: 42.0894 },
+  { id: 'c4', name: 'Case Western', school: 'Case Western', lng: -81.6084, lat: 41.5043 },
+  { id: 'c5', name: 'Cincinnati', school: 'Cincinnati', lng: -84.515, lat: 39.1329 },
+  { id: 'c6', name: 'Columbia', school: 'Columbia', lng: -73.9626, lat: 40.8075 },
+  { id: 'c7', name: 'Cornell', school: 'Cornell', lng: -76.4735, lat: 42.4534 },
+  { id: 'c8', name: 'Dartmouth', school: 'Dartmouth', lng: -72.2887, lat: 43.7044 },
+  { id: 'c9', name: 'Emory', school: 'Emory', lng: -84.324, lat: 33.7925 },
+  { id: 'c10', name: 'Fordham', school: 'Fordham', lng: -73.8855, lat: 40.8616 },
+  { id: 'c11', name: 'Georgia Tech', school: 'Georgia Tech', lng: -84.3963, lat: 33.7756 },
+  { id: 'c12', name: 'NC State', school: 'NC State', lng: -78.6821, lat: 35.7847 },
+  { id: 'c13', name: 'Northwestern', school: 'Northwestern', lng: -87.6753, lat: 42.0565 },
+  { id: 'c14', name: 'NYU', school: 'NYU', lng: -73.9965, lat: 40.7295 },
+  { id: 'c15', name: 'Penn State', school: 'Penn State', lng: -77.8599, lat: 40.7982 },
+  { id: 'c16', name: 'Purdue', school: 'Purdue', lng: -86.9212, lat: 40.4237 },
+  { id: 'c17', name: 'Seton Hall', school: 'Seton Hall', lng: -74.246, lat: 40.743 },
+  { id: 'c18', name: 'SMU', school: 'SMU', lng: -96.7845, lat: 32.8412 },
+  { id: 'c19', name: "St. John's", school: "St. John's", lng: -73.7945, lat: 40.7222 },
+  { id: 'c20', name: 'UC Berkeley', school: 'UC Berkeley', lng: -122.2585, lat: 37.8719 },
+  { id: 'c21', name: 'UC Davis', school: 'UC Davis', lng: -121.7617, lat: 38.5382 },
+  { id: 'c22', name: 'UC Santa Barbara', school: 'UC Santa Barbara', lng: -119.8489, lat: 34.414 },
+  { id: 'c23', name: 'UMD at College Park', school: 'UMD at College Park', lng: -76.9426, lat: 38.9869 },
+  { id: 'c24', name: 'UNC', school: 'UNC', lng: -79.0469, lat: 35.9049 },
+  { id: 'c25', name: 'UT Austin', school: 'UT Austin', lng: -97.7341, lat: 30.2849 },
+  { id: 'c26', name: 'UT Dallas', school: 'UT Dallas', lng: -96.7479, lat: 32.9886 },
+  { id: 'c27', name: 'WashU', school: 'WashU', lng: -90.3108, lat: 38.6488 },
 ].map((c) => ({
   ...c,
   website: '[Chapter website — to be verified]',

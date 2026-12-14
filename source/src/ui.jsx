@@ -229,3 +229,14 @@ export function DeckEmbed({ title, deck, soon = 'This deck has not been added ye
     </figure>
   )
 }
+
+export function VideoEmbed({ title, video }) {
+  return (
+    <figure>
+      <div className="aspect-video overflow-hidden rounded-3xl border border-slate-200 bg-navy-50">
+        <iframe title={title} src={video.embed} loading="lazy" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" className="h-full w-full" />
+      </div>
+      <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700"><span>{title}</span><ExtLink href={video.watch} label="Watch on YouTube" /></figcaption>
+    </figure>
+  )
+}

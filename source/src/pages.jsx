@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { geoAlbersUsa } from 'd3-geo'
 import {
-  Accordion, Badge, Button, DeckEmbed, DemoConfirmation, Dialog, Emblem, Eyebrow, ExtLink, Field, Heading, PageHeader, Photo, SampleNote, Tag,
+  Accordion, Badge, Button, DeckEmbed, VideoEmbed, DemoConfirmation, Dialog, Emblem, Eyebrow, ExtLink, Field, Heading, PageHeader, Photo, SampleNote, Tag,
   EMAIL_RE, aria, inputCls, useForm,
 } from './ui.jsx'
 import {
   ANNOUNCEMENT, BRAND_BOOKLET_URL, CHAPTERS, CONTACT_EMAIL, DOCUSIGN_GUIDE_URL, ENGAGEMENT_SAMPLES_URL, EVENTS, EXPECTATIONS, FAQS, FINANCIALS,
-  FUNDRAISING_DECK, FUNDRAISING_IDEAS, IMPACT, IMPACT_DASHBOARD_URL, LEADER_TASKS, MGMT_CONSULTED_URL, NATIONAL_GUIDANCE, OPPORTUNITIES,
+  FUNDRAISING_DECK, FUNDRAISING_IDEAS, IMPACT, INTRO_VIDEO, IMPACT_DASHBOARD_URL, LEADER_TASKS, MGMT_CONSULTED_URL, NATIONAL_GUIDANCE, OPPORTUNITIES,
   POSTING_GUIDELINES, PREVIEW_CARDS, PUBLIC_NAV, REPORT_FIELDS, RESOURCES, RESOURCE_FORMATS, RESOURCE_TOPICS, ROLES, SOCIAL, STEPS,
   SUPPORT_TOPICS, TRAINING, TRAINING_GUIDE_DECK, TRAINING_TOPICS, UPLOAD_FOLDER_URL, WHAT_IS_CYC_DECK, DONATE_URL,
 } from './data.js'
@@ -200,6 +200,7 @@ export function StartHere({ progress, go }) {
                 <p className="text-slate-700">{s.body}</p>
                 {s.process && <ol className="mt-4 list-decimal space-y-1 pl-6 text-slate-800">{s.process.map((p) => <li key={p}>{p}</li>)}</ol>}
                 {s.extra && <p className="mt-4 text-slate-700">{s.extra}</p>}
+                {s.video && <div className="mt-4"><VideoEmbed title="Intro to CYC (video)" video={INTRO_VIDEO} /></div>}
                 {s.embed === 'whatIsCyc' && <div className="mt-4"><DeckEmbed title="What is CYC? (deck)" deck={WHAT_IS_CYC_DECK} soon="The CYC overview deck has not been added yet." /></div>}
                 <div className="mt-4 rounded-2xl border border-slate-200 p-4">
                   <div className="flex flex-wrap items-center gap-2"><Badge availability={s.resource.availability} /><span className="text-sm text-slate-600">{s.resource.format}</span></div>
@@ -673,10 +674,10 @@ function ChapterMap({ chapters, selected, onSelect }) {
           {pins.map((c) => {
             const on = c.id === selected
             return (
-              <g key={c.id} data-pin tabIndex={0} role="button" aria-label={`${c.name}, ${c.school} (sample pin)`} aria-pressed={on}
+              <g key={c.id} data-pin tabIndex={0} role="button" aria-label={`${c.name} chapter`} aria-pressed={on}
                 onClick={() => focusPin(c)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusPin(c) } }}
                 onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(c.id)} onBlur={() => setHover(null)} className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-[#2F6FEB]">
-                <circle cx={c.xy[0]} cy={c.xy[1]} r={(on ? 15 : 12) * Math.max(scale, 0.35)} fill="#E07050" stroke={on ? '#232D63' : '#fff'} strokeWidth={(on ? 4 : 2.5) * Math.max(scale, 0.35)} />
+                <circle cx={c.xy[0]} cy={c.xy[1]} r={(on ? 12 : 9) * Math.max(scale, 0.35)} fill="#E07050" stroke={on ? '#232D63' : '#fff'} strokeWidth={(on ? 4 : 2.5) * Math.max(scale, 0.35)} />
               </g>
             )
           })}
@@ -685,7 +686,7 @@ function ChapterMap({ chapters, selected, onSelect }) {
           <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl bg-white px-3 py-2 text-sm shadow-lg ring-1 ring-slate-200"
             style={{ left: `${((tip.xy[0] - view.x) / view.w) * 100}%`, top: `calc(${((tip.xy[1] - view.y) / view.h) * 100}% - 14px)` }}>
             <p className="font-semibold text-navy">{tip.name}</p>
-            <p className="text-slate-600">{tip.school} · sample</p>
+            <p className="text-slate-600">Click to open details</p>
           </div>
         )}
         <div className="absolute right-3 top-3 flex flex-col gap-2">
@@ -694,7 +695,7 @@ function ChapterMap({ chapters, selected, onSelect }) {
           ))}
         </div>
       </div>
-      <p className="mt-3 text-sm text-blue-100">Hover or focus a pin to see the chapter, click it to open details. Drag to move the map. Pin positions are samples.</p>
+      <p className="mt-3 text-sm text-blue-100">Hover or focus a pin to see the chapter, click it to open details. Drag to move the map. Pins mark each school’s campus town.</p>
     </div>
   )
 }
@@ -705,7 +706,7 @@ export function Chapter() {
   const list = CHAPTERS.filter((c) => `${c.name} ${c.school} ${c.location}`.toLowerCase().includes(q.trim().toLowerCase()))
   const c = CHAPTERS.find((x) => x.id === sel)
   const sections = [
-    ['Chapter information', [['Chapter', c.name], ['Affiliated school', c.school], ['Chapter website', c.website]]],
+    ['Chapter information', [['Chapter', c.name], ['Chapter website', c.website]]],
     ['Chapter Advisor', [['Name and contact', c.advisor]]],
     ['Chapter leadership', [['Names and contact', c.leadership]]],
     ['Engagement samples', [['Examples of past deliverables', { link: ENGAGEMENT_SAMPLES_URL }]]],
@@ -715,17 +716,17 @@ export function Chapter() {
     <div className="space-y-8">
       <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="Find any CYC chapter, including your own, to see its website and who to contact." />
       <ChapterMap chapters={CHAPTERS} selected={sel} onSelect={setSel} />
-      <SampleNote>These chapter records and pins are samples. Bracketed details are placeholders until each chapter verifies them. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
+      <SampleNote>Chapter names and map pins are real. Bracketed details are placeholders until each chapter verifies its website, advisor, and leadership. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
       <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
         <div>
           <Field label="Search chapters" id="ch-q"><input id="ch-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chapter or school name" className={inputCls()} /></Field>
-          <ul className="mt-4 space-y-2" aria-label="Chapters">
+          <ul className="mt-4 max-h-[32rem] space-y-2 overflow-y-auto pr-1" aria-label="Chapters">
             {list.map((x) => (
               <li key={x.id}>
                 <button type="button" aria-pressed={sel === x.id} onClick={() => setSel(x.id)}
                   className={`w-full rounded-2xl border px-4 py-3 text-left ${sel === x.id ? 'border-navy bg-navy text-white' : 'border-slate-200 hover:border-navy hover:bg-navy-50'}`}>
                   <span className="block font-semibold">{x.name}</span>
-                  <span className={`text-sm ${sel === x.id ? 'text-blue-100' : 'text-slate-600'}`}>{x.school} · Sample record</span>
+                  <span className={`text-sm ${sel === x.id ? 'text-blue-100' : 'text-slate-600'}`}>Details to be verified</span>
                 </button>
               </li>
             ))}
@@ -734,7 +735,7 @@ export function Chapter() {
         </div>
         <div className="space-y-6" aria-live="polite">
           <section className="rounded-3xl border border-slate-200 p-7">
-            <p className="text-xs font-bold uppercase tracking-widest text-navy">Chapter-specific · sample record</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-navy">Chapter-specific · details to be verified</p>
             <Heading as="h2" className="mt-1 text-3xl">{c.name}</Heading>
             {sections.map(([title, rows]) => (
               <div key={title} className="mt-6">
