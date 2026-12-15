@@ -11,49 +11,78 @@ import {
   SUPPORT_TOPICS, TRAINING, TRAINING_GUIDE_DECK, TRAINING_TOPICS, UPLOAD_FOLDER_URL, WHAT_IS_CYC_DECK, DONATE_URL,
 } from './data.js'
 import { US_PATH, US_VIEW } from './usMap.js'
-import imgPanel from './img/event-panel.jpg'
-import imgTables from './img/drawing-event.jpg'
-import imgGroup from './img/drawing-group.jpg'
-import imgIce from './img/ice-cream.jpg'
+import { IMG } from './img/index.js'
 
 const Arrow = () => <span aria-hidden="true">→</span>
 const visibleTo = (role) => (r) => r.audience === 'all' || role === 'leader'
 const resolveUrl = (u) => (u && u.startsWith('public:') ? PUBLIC_NAV.find((n) => n.label.toLowerCase() === u.slice(7))?.href : u)
 
 /* ───────── Public landing ───────── */
+function PreviewShowcase({ onSignIn }) {
+  const [i, setI] = useState(0)
+  const imgs = [IMG.hands, IMG.house, IMG.smile]
+  const c = PREVIEW_CARDS[i]
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <ul className="flex flex-col gap-3">
+        {PREVIEW_CARDS.map((x, n) => (
+          <li key={x.id}>
+            <button type="button" aria-pressed={i === n} onClick={() => setI(n)}
+              className={`flex w-full items-center gap-4 rounded-3xl border p-5 text-left transition ${i === n ? 'border-navy bg-navy-50 shadow-md' : 'border-slate-200 bg-white hover:border-navy'}`}>
+              <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${i === n ? 'bg-navy text-white' : 'bg-navy-50 text-navy'}`}><Emblem className="h-7 w-7" /></span>
+              <span><span className="block font-serif text-2xl italic font-semibold text-navy">{x.title}</span><span className="mt-1 block text-slate-700">{x.text}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="relative isolate flex min-h-[20rem] items-end overflow-hidden rounded-[2rem] bg-navy">
+        <img src={imgs[i]} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/40 to-transparent" aria-hidden="true" />
+        <div className="p-7 text-white" aria-live="polite">
+          <Heading as="h3" light className="text-3xl">{c.title}</Heading>
+          <Button variant="light" onClick={onSignIn} className="mt-4">Preview the hub</Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Landing({ onSignIn, onRequest }) {
   return (
     <>
-      <section className="bg-navy text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 md:py-24">
-          <div>
+      <section className="relative isolate overflow-hidden rounded-b-[3rem] bg-navy text-white md:rounded-b-[4rem]">
+        <img src={IMG.decade} alt="A CYC volunteer smiling beside a Celebrating 10, a decade of impact banner" className="absolute inset-0 -z-10 h-full w-full object-cover object-[75%_40%]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/50 md:to-navy/20" aria-hidden="true" />
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-32">
+          <div className="max-w-xl">
             <Eyebrow light>THE NATIONAL MEMBER HUB</Eyebrow>
-            <Heading as="h1" light className="text-5xl leading-[1.05] sm:text-6xl">Welcome to CYC</Heading>
-            <p className="mt-6 max-w-md text-xl text-blue-50">Your starting point for making an impact, wherever your chapter calls home.</p>
+            <Heading as="h1" light className="text-5xl leading-[1.05] sm:text-7xl">Welcome to CYC</Heading>
+            <p className="mt-6 text-xl text-blue-50">Your starting point for making an impact, wherever your chapter calls home.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button variant="light" onClick={onSignIn}>Member sign in</Button>
               <Button variant="ghost" onClick={onRequest} className="!border-white !text-white hover:!bg-white/10">Request access</Button>
             </div>
             <p className="mt-6 text-sm text-blue-100">Training, resources, and chapter connections in one place.</p>
           </div>
-          <div className="relative">
-            <Photo src={imgPanel} alt="Two speakers talking on stage at a CYC event, with a Consult Your Community banner behind them" ratio="aspect-[4/3]" className="ring-1 ring-white/20" />
-            <Emblem className="absolute -bottom-5 -left-5 hidden h-20 w-20 rounded-2xl bg-white p-3 text-navy shadow-lg md:block" />
-          </div>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-20" aria-labelledby="preview-h">
-        <Heading as="h2" className="text-3xl sm:text-4xl"><span id="preview-h">What’s inside</span></Heading>
-        <p className="mt-3 max-w-2xl text-slate-700">A preview of the member experience. Sign in or preview the hub to explore.</p>
-        <ul className="mt-10 grid gap-6 md:grid-cols-3">
-          {PREVIEW_CARDS.map((c) => (
-            <li key={c.id} className="rounded-3xl border border-slate-200 bg-white p-7">
-              <Emblem className="mb-5 h-7 w-7 text-navy/80" />
-              <Heading as="h3" className="text-2xl">{c.title}</Heading>
-              <p className="mt-3 text-slate-700">{c.text}</p>
-            </li>
-          ))}
-        </ul>
+
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24" aria-labelledby="preview-h">
+        <Heading as="h2" className="mb-8 text-3xl sm:text-4xl"><span id="preview-h">What’s inside</span></Heading>
+        <PreviewShowcase onSignIn={onSignIn} />
+      </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 sm:px-8 md:grid-cols-[1fr_1.2fr] md:pb-24" aria-labelledby="together-h">
+        <div>
+          <Eyebrow>ONE COMMUNITY</Eyebrow>
+          <Heading as="h2" className="text-3xl sm:text-4xl"><span id="together-h">Students helping small businesses, chapter by chapter.</span></Heading>
+          <Button onClick={onRequest} className="mt-7">Request access</Button>
+        </div>
+        <div className="grid grid-cols-3 grid-rows-2 gap-3">
+          <Photo src={IMG.flag} alt="A CYC leader presenting at the front of a room" ratio="col-span-2 row-span-2 h-full min-h-[18rem]" />
+          <Photo src={IMG.hands2} alt="Volunteers raising their hands at a CYC gathering" ratio="aspect-square" className="!rounded-2xl" />
+          <Photo src={IMG.listen} alt="Volunteers listening during a presentation" ratio="aspect-square" className="!rounded-2xl" />
+        </div>
       </section>
     </>
   )
@@ -64,32 +93,31 @@ export function Overview({ go, role, progress, leader, openResource }) {
   const nextStep = STEPS.find((s) => !progress.done[s.id])
   const featured = RESOURCES.filter((r) => r.featured && visibleTo(role)(r))
   const first = role === 'leader'
-    ? { title: 'Leadership Tools', text: `${leader.count} of ${leader.total} semester tasks checked. Reports, agreements, and your checklist.`, cta: 'Open leadership tools', onClick: () => go('leadership') }
+    ? { title: 'Leadership Tools', text: `${leader.count} of ${leader.total} tasks checked.`, cta: 'Open leadership tools', onClick: () => go('leadership') }
     : nextStep
-      ? { title: 'Continue onboarding', text: `Next up: ${nextStep.title}. ${progress.count} of ${progress.total} steps done.`, cta: progress.count ? 'Pick up where you left off' : 'Begin onboarding', onClick: () => go('start') }
-      : { title: 'Onboarding complete', text: 'All steps are checked. You can revisit any step on Start Here.', cta: 'Review steps', onClick: () => go('start') }
+      ? { title: 'Continue onboarding', text: `Next: ${nextStep.title}`, cta: progress.count ? 'Pick up where you left off' : 'Begin onboarding', onClick: () => go('start') }
+      : { title: 'Onboarding complete', text: 'All steps are checked.', cta: 'Review steps', onClick: () => go('start') }
   const cards = [
-    first,
-    { title: 'See your chapter’s impact', text: 'Open the impact dashboard to see client feedback and how your chapter has been doing.', cta: 'Open the dashboard', href: IMPACT_DASHBOARD_URL },
-    { title: 'Find a CYC Chapter', text: 'Explore the map and look up any chapter’s website, advisor, and leadership contacts.', cta: 'Find your chapter', onClick: () => go('chapter') },
+    { ...first, img: IMG.hands2, pos: 'object-[50%_35%]' },
+    { title: 'See your chapter’s impact', text: 'Client feedback and chapter results.', cta: 'Open the dashboard', href: IMPACT_DASHBOARD_URL, img: IMG.flag, pos: 'object-[50%_30%]' },
+    { title: 'Find a CYC Chapter', text: 'Explore the map and find contacts.', cta: 'Find your chapter', onClick: () => go('chapter'), img: IMG.listen, pos: 'object-[50%_35%]' },
   ]
   const todo = role === 'leader' ? LEADER_TASKS.filter((t) => !leader.done[t.id]).slice(0, 3) : STEPS.filter((s) => !progress.done[s.id]).slice(0, 3)
   const tracker = role === 'leader' ? leader : progress
-  const cardCls = 'group flex h-full w-full flex-col rounded-3xl border border-slate-200 bg-white p-7 text-left transition hover:border-navy hover:shadow-lg'
+  const cardCls = 'group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white text-left transition hover:border-navy hover:shadow-lg'
   const inner = (c) => (
     <>
-      <Emblem className="mb-6 h-8 w-8 text-navy" />
-      <span className="font-serif text-3xl italic font-semibold text-navy">{c.title}</span>
-      <span className="mt-3 flex-1 text-slate-700">{c.text}</span>
-      <span className="mt-6 font-semibold text-navy">{c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">{c.href ? '↗' : <Arrow />}</span></span>
+      <img src={c.img} alt="" loading="lazy" className={`aspect-[16/10] w-full object-cover ${c.pos}`} />
+      <span className="flex flex-1 flex-col p-6">
+        <span className="font-serif text-2xl italic font-semibold text-navy">{c.title}</span>
+        <span className="mt-2 flex-1 text-slate-700">{c.text}</span>
+        <span className="mt-5 font-semibold text-navy">{c.cta} <span className="inline-block transition-transform group-hover:translate-x-1">{c.href ? '↗' : <Arrow />}</span></span>
+      </span>
     </>
   )
   return (
     <div className="space-y-16">
-      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
-        <PageHeader eyebrow="Your path forward" title="Everything you need to get started." intro="Explore national resources, connect with your chapter, and build the skills to support small businesses." />
-        <Photo src={imgGroup} alt="CYC members smiling and holding up their hand-drawn cards at a table" ratio="aspect-[4/3]" pos="object-[50%_35%]" />
-      </div>
+      <PageHeader eyebrow="Your path forward" title="Everything you need to get started." image={IMG.hands} pos="object-[50%_40%]" />
       <ul className="grid gap-6 md:grid-cols-3">
         {cards.map((c) => (
           <li key={c.title}>
@@ -101,7 +129,7 @@ export function Overview({ go, role, progress, leader, openResource }) {
       </ul>
 
       <div className="grid gap-8 lg:grid-cols-3">
-        <section className="rounded-3xl bg-navy-50 p-7 lg:col-span-2" aria-labelledby="ov-check">
+        <section className="rounded-[2rem] bg-navy-50 p-7 lg:col-span-2" aria-labelledby="ov-check">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <Heading as="h2" className="text-2xl"><span id="ov-check">{role === 'leader' ? 'Semester checklist' : 'Your onboarding checklist'}</span></Heading>
             <span className="text-sm font-semibold text-navy">{tracker.count} of {tracker.total} complete</span>
@@ -124,7 +152,7 @@ export function Overview({ go, role, progress, leader, openResource }) {
         </section>
         <aside className="rounded-3xl border border-slate-200 p-7" aria-labelledby="ov-help">
           <Heading as="h2" className="text-2xl"><span id="ov-help">Need help?</span></Heading>
-          <p className="mt-3 text-slate-700">Check the FAQs, or reach out to your chapter leadership first.</p>
+          <p className="mt-3 text-slate-700">Check the FAQs or your chapter’s leaders.</p>
           <div className="mt-5 flex flex-col gap-3">
             <Button variant="secondary" onClick={() => go('help')}>Read the FAQs</Button>
             <Button variant="secondary" onClick={() => go('chapter')}>Your chapter’s contacts</Button>
@@ -137,8 +165,7 @@ export function Overview({ go, role, progress, leader, openResource }) {
           <Heading as="h2" className="text-3xl"><span id="ov-nat">Coming up</span></Heading>
           <button type="button" className="font-semibold text-navy underline underline-offset-4" onClick={() => go('national')}>See the full calendar</button>
         </div>
-        <p className="mt-2 max-w-2xl text-slate-700">National events and opportunities. Dates will be added by the national team.</p>
-        <ul className="mt-6 grid gap-5 md:grid-cols-3">
+                <ul className="mt-6 grid gap-5 md:grid-cols-3">
           {EVENTS.slice(0, 3).map((e) => (
             <li key={e.id} className="rounded-2xl border border-slate-200 p-6">
               <Tag>{e.type}</Tag>
@@ -176,7 +203,7 @@ export function StartHere({ progress, go }) {
   const pct = Math.round((progress.count / progress.total) * 100)
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="Six short steps to get oriented. Each one links out to more detail when you want it." />
+      <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="Six short steps to get oriented." image={IMG.house} pos="object-[50%_30%]" />
       <div className="rounded-3xl bg-navy-50 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-navy" id="prog-label">{progress.count} of {progress.total} steps complete</p>
@@ -185,7 +212,7 @@ export function StartHere({ progress, go }) {
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-white" role="progressbar" aria-labelledby="prog-label" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <div className="h-full rounded-full bg-navy transition-all" style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-3 text-sm text-slate-700">Your progress is saved on this device only, in this browser. It is not shared with anyone.</p>
+        <p className="mt-3 text-sm text-slate-700">Saved on this device only.</p>
       </div>
       <ol className="space-y-3">
         {STEPS.map((s, i) => {
@@ -230,10 +257,7 @@ export function StartHere({ progress, go }) {
 export function Expectations() {
   return (
     <div className="space-y-14">
-      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
-        <PageHeader eyebrow="For every CYC volunteer" title="Member Expectations" intro="What it means to be part of CYC beyond client work: showing up, giving back, and seeing the difference your chapter makes." />
-        <Photo src={imgTables} alt="Members sitting at long tables during a drawing event, each working on a sketch" ratio="aspect-[4/3]" pos="object-[50%_40%]" />
-      </div>
+      <PageHeader eyebrow="For every CYC volunteer" title="Member Expectations" intro="Showing up, giving back, and seeing your impact." image={IMG.flag} pos="object-[50%_30%]" />
 
       <section aria-labelledby="ex-vol">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-vol">What it means to be a CYC volunteer</span></Heading>
@@ -251,8 +275,7 @@ export function Expectations() {
 
       <section aria-labelledby="ex-fund">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-fund">How to fundraise</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">Fundraising supports CYC’s work nationally. Start with the deck, then pick an idea that fits your chapter.</p>
-        <div className="mt-6"><DeckEmbed title="Fundraising with CYC (deck)" deck={FUNDRAISING_DECK} /></div>
+                <div className="mt-6"><DeckEmbed title="Fundraising with CYC (deck)" deck={FUNDRAISING_DECK} /></div>
         <ul className="mt-6 grid gap-5 md:grid-cols-3">
           {FUNDRAISING_IDEAS.map((x) => (
             <li key={x.id} className="rounded-2xl border border-slate-200 p-6">
@@ -265,20 +288,20 @@ export function Expectations() {
 
       <section aria-labelledby="ex-impact" className="rounded-3xl bg-navy-50 p-7 md:p-10">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-impact">See your chapter’s impact</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">The impact dashboard shows client feedback and how your chapter has been doing. It is open to all members.</p>
+        <p className="mt-2 max-w-2xl text-slate-700">Client feedback and chapter results, open to all members.</p>
         <ol className="mt-5 list-decimal space-y-2 pl-6 text-slate-800">{IMPACT.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         <Button href={IMPACT_DASHBOARD_URL} target="_blank" rel="noreferrer" className="mt-6">Open the impact dashboard<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
       </section>
 
       <section aria-labelledby="ex-post">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-post">Posting guidelines</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">Every member should follow these when posting about CYC. They are proposed and not yet official policy.</p>
+        <p className="mt-2 text-slate-700">Proposed, not yet official.</p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-800">{POSTING_GUIDELINES.map((g) => <li key={g}>{g}</li>)}</ul>
       </section>
 
       <section aria-labelledby="ex-res" className="rounded-3xl border border-slate-200 p-7">
         <Heading as="h2" className="text-2xl"><span id="ex-res">CYC resources and perks</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">A list of what CYC provides to chapters and members, including how to sign up for tools like Canva Pro.</p>
+        <p className="mt-2 text-slate-700">What CYC provides to chapters and members.</p>
         <p className="mt-4"><ExtLink href={RESOURCES.find((r) => r.id === 'r10').url} label="Open CYC Resources" /></p>
       </section>
     </div>
@@ -372,7 +395,7 @@ export function Engagement({ view, setView, role, setResource }) {
   const opts = [{ id: 'training', label: 'Training' }, { id: 'toolkit', label: 'Consulting Toolkit' }]
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Working with a client" title="Engagement Responsibilities" intro="Training and templates for each stage of an engagement, from the first meeting to handoff." />
+      <PageHeader eyebrow="Working with a client" title="Engagement Responsibilities" intro="Training and templates for every stage." image={IMG.listen} pos="object-[50%_35%]" />
       <div role="group" aria-label="Choose a section" className="inline-flex rounded-full border border-navy p-1">
         {opts.map((o) => (
           <button key={o.id} type="button" aria-pressed={view === o.id} onClick={() => setView(o.id)}
@@ -420,15 +443,11 @@ export function ResourceDetail({ id, onClose }) {
 export function National() {
   return (
     <div className="space-y-14">
-      <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
-        <PageHeader eyebrow="Beyond your chapter" title="National Opportunities" intro="Events to show up for, ways to get involved with CYC National, and how to meet CYC alumni." />
-        <Photo src={imgPanel} alt="Two speakers on stage at a CYC event" ratio="aspect-[4/3]" />
-      </div>
+      <PageHeader eyebrow="Beyond your chapter" title="National Opportunities" intro="Events, ways to get involved, and alumni." image={IMG.stage} pos="object-[50%_60%]" />
 
       <section aria-labelledby="nat-cal">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-cal">Calendar of events</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">Civic conversations bring in great speakers, and we want members to show up. The national team will keep this calendar current.</p>
-        <div className="mt-4"><SampleNote>These are sample entries. Real dates and sign-up links will be added by the national team.</SampleNote></div>
+                <div className="mt-4"><SampleNote>These are sample entries. Real dates and sign-up links will be added by the national team.</SampleNote></div>
         <ul className="mt-6 grid gap-5 md:grid-cols-2">
           {EVENTS.map((e) => (
             <li key={e.id} className="rounded-2xl border border-slate-200 p-6">
@@ -477,7 +496,7 @@ export function LeadershipTools({ leader }) {
   const pct = Math.round((leader.count / leader.total) * 100)
   return (
     <div className="space-y-12">
-      <PageHeader eyebrow="Chapter Leadership" title="Leadership Tools" intro="A proposed semester checklist, a chapter data report, and guidance on agreements." />
+      <PageHeader eyebrow="Chapter Leadership" title="Leadership Tools" intro="Checklist, chapter report, and agreements." image={IMG.stage} pos="object-[50%_55%]" />
       <SampleNote>Everything on this page is proposed. Tasks, timing, and the data CYC collects are still to be confirmed.</SampleNote>
 
       <section aria-labelledby="ld-check" className="rounded-3xl bg-navy-50 p-7">
@@ -545,11 +564,11 @@ export function LeadershipTools({ leader }) {
 export function Social() {
   return (
     <div className="space-y-12">
-      <PageHeader eyebrow="Represent CYC well" title="Social Media" intro="Follow CYC, share your chapter’s moments for national to feature, and use the brand materials." />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Photo src={imgTables} alt="Members drawing together at a long table" ratio="aspect-square" pos="object-[50%_40%]" />
-        <Photo src={imgGroup} alt="Members holding up their drawings and smiling" ratio="aspect-square" />
-        <Photo src={imgIce} alt="Three CYC members posing with a hand-drawn ice cream cone" ratio="aspect-square" />
+      <PageHeader eyebrow="Represent CYC well" title="Social Media" intro="Follow CYC and share your chapter’s moments." image={IMG.hands2} pos="object-[50%_40%]" />
+      <div className="grid grid-cols-3 gap-3">
+        <Photo src={IMG.tables} alt="Members drawing together at a long table" ratio="aspect-[4/5]" pos="object-[50%_40%]" />
+        <Photo src={IMG.group} alt="Members holding up their drawings and smiling" ratio="aspect-[4/5]" className="mt-6" />
+        <Photo src={IMG.ice} alt="Three CYC members posing with a hand-drawn ice cream cone" ratio="aspect-[4/5]" />
       </div>
 
       <section aria-labelledby="so-acc">
@@ -603,7 +622,7 @@ export function Financials() {
   const Row = ([k, v]) => <div key={k} className="grid gap-1 py-3 sm:grid-cols-[16rem_1fr]"><dt className="font-semibold text-ink">{k}</dt><dd className="text-slate-700">{v}</dd></div>
   return (
     <div className="space-y-12">
-      <PageHeader eyebrow="Membership" title="Financials" intro="How to pay chapter dues and how to get reimbursed for CYC activities." />
+      <PageHeader eyebrow="Membership" title="Financials" intro="Dues and reimbursements." image={IMG.smile} pos="object-[50%_45%]" />
 
       <section className="rounded-3xl border border-slate-200 p-7" aria-labelledby="fi-dues">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="fi-dues">Dues</span></Heading>
@@ -714,7 +733,7 @@ export function Chapter() {
   ]
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="Find any CYC chapter, including your own, to see its website and who to contact." />
+      <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="27 chapters. Tap a pin to see who to contact." image={IMG.decade} pos="object-[50%_40%]" />
       <ChapterMap chapters={CHAPTERS} selected={sel} onSelect={setSel} />
       <SampleNote>Chapter names and map pins are real. Bracketed details are placeholders until each chapter verifies its website, advisor, and leadership. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
       <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
@@ -783,7 +802,7 @@ export function Help() {
   }
   return (
     <div className="space-y-12">
-      <PageHeader eyebrow="Help" title="Questions, answered" intro="Find quick answers, or email the national team." />
+      <PageHeader eyebrow="Help" title="Questions, answered" intro="Quick answers, or email the national team." image={IMG.hands2} pos="object-[50%_50%]" />
       <section aria-labelledby="faq-h">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="faq-h">Frequently asked questions</span></Heading>
         <div className="mt-5 space-y-3">

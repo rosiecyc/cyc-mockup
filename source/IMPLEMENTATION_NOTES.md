@@ -89,3 +89,8 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 - Find a CYC Chapter now lists the 27 real chapters. Pins sit at approximate campus towns. Websites, advisors, leadership, and resources stay as "details to be verified".
 - Intro video (YouTube) is embedded in Start Here, "Welcome" step.
 - The donation page link is on the Financials tab.
+
+## Round 6: visual redesign
+- Eight new event photos added. Full-width hero with the "Celebrating 10" photo on the landing page. "What's inside" is now an interactive showcase (list left, photo right).
+- Every hub page opens with a photo banner. Overview cards have photo tops.
+- Filler copy trimmed. Sample-content notices collapse into a small "Sample content" pill.

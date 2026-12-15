@@ -1,0 +1,13 @@
+import panel from './event-panel.jpg'
+import tables from './drawing-event.jpg'
+import group from './drawing-group.jpg'
+import ice from './ice-cream.jpg'
+import house from './talk-house.jpg'
+import listen from './audience-listen.jpg'
+import flag from './talk-flag.jpg'
+import hands from './hands-up.jpg'
+import hands2 from './hands-up-2.jpg'
+import decade from './decade.jpg'
+import smile from './audience-smile.jpg'
+import stage from './stage-pair.jpg'
+export const IMG = { panel, tables, group, ice, house, listen, flag, hands, hands2, decade, smile, stage }

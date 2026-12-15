@@ -38,12 +38,25 @@ export function Eyebrow({ children, light = false }) {
   return <p className={`mb-3 text-xs font-bold uppercase tracking-[0.18em] ${light ? 'text-blue-100' : 'text-navy'}`}>{children}</p>
 }
 
-export function PageHeader({ eyebrow, title, intro }) {
+export function PageHeader({ eyebrow, title, intro, image, pos = 'object-center' }) {
+  if (!image) {
+    return (
+      <header className="max-w-3xl">
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <Heading as="h1" className="text-4xl sm:text-5xl leading-tight">{title}</Heading>
+        {intro && <p className="mt-4 text-lg text-slate-700">{intro}</p>}
+      </header>
+    )
+  }
   return (
-    <header className="max-w-3xl">
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading as="h1" className="text-4xl sm:text-5xl leading-tight">{title}</Heading>
-      {intro && <p className="mt-4 text-lg text-slate-700">{intro}</p>}
+    <header className="relative isolate flex min-h-[15rem] items-end overflow-hidden rounded-[2rem] bg-navy md:min-h-[19rem]">
+      <img src={image} alt="" className={`absolute inset-0 -z-10 h-full w-full object-cover ${pos}`} />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/80 to-navy/10" aria-hidden="true" />
+      <div className="max-w-xl p-7 text-white sm:p-10">
+        {eyebrow && <Eyebrow light>{eyebrow}</Eyebrow>}
+        <Heading as="h1" light className="text-4xl leading-tight sm:text-5xl">{title}</Heading>
+        {intro && <p className="mt-3 text-lg text-blue-50">{intro}</p>}
+      </div>
     </header>
   )
 }
@@ -63,7 +76,12 @@ export function Tag({ children }) {
 }
 
 export function SampleNote({ children }) {
-  return <p className="rounded-xl border border-dashed border-navy/30 bg-navy-50 px-4 py-3 text-sm text-slate-700">{children}</p>
+  return (
+    <details className="group rounded-full border border-dashed border-navy/30 bg-navy-50 px-4 py-2 text-sm text-slate-700 open:rounded-2xl">
+      <summary className="cursor-pointer list-none font-semibold text-navy"><span className="mr-1" aria-hidden="true">ⓘ</span>Sample content <span className="font-normal text-slate-600 group-open:hidden">· tap for details</span></summary>
+      <p className="mt-2">{children}</p>
+    </details>
+  )
 }
 
 /* Accessible modal: focus trap, Esc, focus restore, scroll lock. */
