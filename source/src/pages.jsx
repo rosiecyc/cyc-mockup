@@ -851,13 +851,12 @@ export function SignInDialog({ open, onClose, onPreview }) {
   )
 }
 
-export function AnnouncementDialog({ open, onClose, onView }) {
+export function AnnouncementDialog({ open, onClose }) {
   return (
     <Dialog open={open} onClose={onClose} title={ANNOUNCEMENT.title} description="Announcement">
       <p className="text-slate-800">{ANNOUNCEMENT.text}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={onView}>View opportunities</Button>
-        <Button variant="secondary" onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>Continue to Overview</Button>
       </div>
     </Dialog>
   )

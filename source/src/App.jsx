@@ -129,7 +129,7 @@ export default function App() {
       </footer>
 
       <SignInDialog open={dialog === 'signin'} onClose={() => setDialog(null)} onPreview={enter} />
-      <AnnouncementDialog open={dialog === 'announce'} onClose={() => setDialog(null)} onView={() => { setDialog(null); go('national') }} />
+      <AnnouncementDialog open={dialog === 'announce'} onClose={() => setDialog(null)} />
       <RequestDialog open={dialog === 'request'} onClose={() => setDialog(null)} />
       {resource && <ResourceDetail id={resource} onClose={() => setResource(null)} />}
     </>
