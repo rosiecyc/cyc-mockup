@@ -234,7 +234,7 @@ export const RESOURCES = [
 /* ───────── National Opportunities ───────── */
 // Sample entries. The national team would keep this calendar up to date.
 export const EVENTS = [
-  { id: 'e1', type: 'Congress call', title: 'Congress call', date: '[Date to be added]', text: 'Regular call for chapter leadership and the national team.' },
+  { id: 'e1', type: 'Congress call', title: 'Chapter Congress Call', date: '4th Sunday of each month, 2:30 PM ET · Next: '+'Dec 27, 2026, Jan 24, 2027, Feb 28, 2027', text: 'Mandatory for chapter presidents (or a designated delegate), optional but encouraged for exec board members. Dates from the national team’s calendar.' },
   { id: 'e2', type: 'Civic conversation', title: 'Civic conversation with a guest speaker', date: '[Date to be added]', text: 'Speakers join to talk about small business and community. Attendance from members makes a big difference.' },
   { id: 'e3', type: 'Recruiting event', title: 'Recruiting event', date: '[Date to be added]', text: 'Help bring new volunteers and clients to CYC.' },
   { id: 'e4', type: 'Town hall', title: 'National town hall', date: '[Date to be added]', text: 'Hear updates from national and ask questions.' },
