@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Emblem, Logo, useChecklist } from './ui.jsx'
-import { ALWAYS_OPEN, ANNOUNCEMENT, CONTACT_EMAIL, LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubNav } from './data.js'
+import { ANNOUNCEMENT, unlockedTabs, CONTACT_EMAIL, LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubNav } from './data.js'
 import {
-  AnnouncementDialog, Chapter, Engagement, Expectations, Financials, Help, Landing, LeadershipTools, National, Overview, RequestDialog, ResourceDetail, SignInDialog, Social, StartHere,
+  AnnouncementDialog, CompleteDialog, Chapter, Engagement, Expectations, Financials, Help, Landing, LeadershipTools, National, Overview, RequestDialog, ResourceDetail, SignInDialog, Social, StartHere,
 } from './pages.jsx'
 
 const STEP_IDS = STEPS.map((s) => s.id)
@@ -73,7 +73,7 @@ function NavGroup({ group, tab, go, isLocked }) {
                 <button type="button" aria-current={tab === i.id ? 'page' : undefined} aria-disabled={locked || undefined}
                   onClick={() => { setOpen(false); go(i.id) }}
                   className={`flex w-full items-center px-5 py-3 text-left font-semibold hover:bg-navy-50 ${tab === i.id ? 'text-navy' : locked ? 'text-slate-500' : 'text-slate-800'}`}>
-                  {i.label}{locked && <><Lock /><span className="sr-only"> (locked until Start Here is complete)</span></>}
+                  {i.label}{locked && <><Lock /><span className="sr-only"> (locked until you reach its step on Start Here)</span></>}
                 </button>
               </li>
             )
@@ -93,7 +93,7 @@ function HubNav({ nav, tab, go, isLocked }) {
             ? <NavGroup key={n.label} group={n} tab={tab} go={go} isLocked={isLocked} />
             : (
               <button key={n.id} type="button" aria-current={tab === n.id ? 'page' : undefined} aria-disabled={isLocked(n.id) || undefined} onClick={() => go(n.id)} className={`${tabCls(tab === n.id)} ${isLocked(n.id) ? 'text-slate-500' : ''}`}>
-                {n.label}{isLocked(n.id) && <><Lock /><span className="sr-only"> (locked until Start Here is complete)</span></>}
+                {n.label}{isLocked(n.id) && <><Lock /><span className="sr-only"> (locked until you reach its step on Start Here)</span></>}
               </button>
             ))}
         </nav>
@@ -112,13 +112,19 @@ export default function App() {
   const progress = useChecklist('cyc-hub-demo-progress', STEP_IDS)
   const leader = useChecklist('cyc-hub-demo-leadership', LEADER_IDS)
   const main = useRef(null)
+  const prevCount = useRef(progress.count)
   const isLockedRef = useRef(() => false)
   const [unlockAll, setUnlockAll] = useState(false)
   const nav = hubNav(role)
   const onboarded = progress.count === progress.total || unlockAll
-  const isLocked = (id) => !onboarded && !ALWAYS_OPEN.includes(id)
+  const open = unlockedTabs(progress.done)
+  const isLocked = (id) => !unlockAll && !open.has(id)
 
-  isLockedRef.current = (id) => !(progress.count === progress.total || unlockAll) && !ALWAYS_OPEN.includes(id)
+  isLockedRef.current = isLocked
+  useEffect(() => {
+    if (prevCount.current < progress.total && progress.count === progress.total) setDialog('complete')
+    prevCount.current = progress.count
+  }, [progress.count, progress.total])
   const go = useCallback((t) => {
     if (t === 'training' || t === 'toolkit') { setLibView(t); t = 'engagement' }
     if (isLockedRef.current(t)) t = 'start'
@@ -196,6 +202,7 @@ export default function App() {
 
       <SignInDialog open={dialog === 'signin'} onClose={() => setDialog(null)} onPreview={enter} />
       <AnnouncementDialog open={dialog === 'announce'} onClose={() => setDialog(null)} />
+      <CompleteDialog open={dialog === 'complete'} onClose={() => setDialog(null)} onExplore={() => { setDialog(null); go('overview') }} />
       <RequestDialog open={dialog === 'request'} onClose={() => setDialog(null)} />
       {resource && <ResourceDetail id={resource} onClose={() => setResource(null)} />}
     </>

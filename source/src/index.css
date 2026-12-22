@@ -5,4 +5,6 @@
 html { scroll-behavior: smooth; }
 body { @apply bg-white font-sans text-ink antialiased; font-size: 17px; line-height: 1.6; }
 :focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; border-radius: 4px; }
+@keyframes confetti-fall { 0% { transform: translateY(-10vh) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
+.confetti { position: absolute; top: 0; width: 10px; height: 16px; border-radius: 2px; animation: confetti-fall linear forwards; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }

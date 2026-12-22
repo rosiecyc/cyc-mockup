@@ -104,3 +104,8 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 - DocuSign guide removed from the member view, kept in Leadership Tools.
 - Impact dashboard moved to Find a CYC Chapter. Fundraising ideas moved to "Want to contribute more?". National guidance box removed. Draft reimbursement info added.
 - Footer follows the reference (links with dividers, email). Social icons are not included yet because the account links are not confirmed.
+
+## Round 8
+- Tabs unlock step by step: each Start Here step opens its tab once the step before it is done (welcome → Find a CYC Chapter, LinkedIn → National Opportunities, dues → Financials, expectations → Member Expectations, engagement → Engagement Responsibilities). Social Media and Leadership Tools open when all six are done.
+- Completing the last step shows an "You're all set" pop-up with confetti (no motion for reduced-motion users).
+- Landing background video: pause button removed, YouTube controls hidden and the frame is scaled to crop the player chrome.

@@ -12,6 +12,7 @@ import {
 } from './data.js'
 import { US_PATH, US_VIEW } from './usMap.js'
 import { IMG } from './img/index.js'
+const TAB_LABELS = { chapter: 'Find a CYC Chapter', national: 'National Opportunities', dues: 'Financials', expectations: 'Member Expectations', engagement: 'Engagement Responsibilities' }
 
 const Arrow = () => <span aria-hidden="true">→</span>
 const visibleTo = (role) => (r) => r.audience === 'all' || role === 'leader'
@@ -48,22 +49,15 @@ function PreviewShowcase({ onSignIn }) {
 }
 
 function HeroVideo() {
-  const ref = useRef(null)
-  const [playing, setPlaying] = useState(true)
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduce) return null
   const id = INTRO_VIDEO.embed.split('/').pop()
-  const cmd = (func) => ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*')
   return (
-    <>
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <iframe ref={ref} title="Background video" tabIndex={-1}
-          src={`${INTRO_VIDEO.embed}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`}
-          allow="autoplay; encrypted-media" className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0" />
-      </div>
-      <button type="button" onClick={() => { cmd(playing ? 'pauseVideo' : 'playVideo'); setPlaying(!playing) }}
-        className="absolute bottom-4 right-4 z-10 rounded-full border border-white/70 bg-navy/70 px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{playing ? 'Pause background video' : 'Play background video'}</button>
-    </>
+    <div className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden" aria-hidden="true">
+      <iframe title="Background video" tabIndex={-1}
+        src={`${INTRO_VIDEO.embed}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0`}
+        allow="autoplay; encrypted-media" className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.35] border-0" />
+    </div>
   )
 }
 
@@ -141,7 +135,7 @@ export function Overview({ go, role, progress, leader, openResource, locked }) {
       <PageHeader eyebrow="Your path forward" title="Everything you need to get started." image={IMG.hands} pos="object-[50%_40%]" />
       {locked && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-navy/20 bg-navy-50 p-6">
-          <p className="font-semibold text-navy">Complete Start Here to unlock the rest of the hub. {progress.count} of {progress.total} steps done.</p>
+          <p className="font-semibold text-navy">Tabs unlock as you complete Start Here. {progress.count} of {progress.total} steps done.</p>
           <Button onClick={() => go('start')}>Go to Start Here <Arrow /></Button>
         </div>
       )}
@@ -232,7 +226,7 @@ export function StartHere({ progress, go, locked }) {
     <div className="space-y-8">
       <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="Six short steps to get oriented." image={IMG.house} pos="object-[50%_30%]" />
       <div className="rounded-3xl bg-navy-50 p-6">
-        {locked && <p className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-navy" role="status">Finish all {progress.total} steps to unlock the rest of the hub.</p>}
+        {locked && <p className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-navy" role="status">Tabs unlock as you work through the steps. Social Media opens when all {progress.total} are done.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-navy" id="prog-label">{progress.count} of {progress.total} steps complete</p>
           <button type="button" onClick={progress.reset} className="text-sm font-semibold text-navy underline underline-offset-4">Reset progress</button>
@@ -253,6 +247,7 @@ export function StartHere({ progress, go, locked }) {
                 title={<>{s.title}{s.required && <span className="ml-2 inline-block rounded-full bg-navy px-2 py-0.5 align-middle text-xs font-bold uppercase tracking-wide text-white">Required</span>}{checked && <span className="sr-only"> (complete)</span>}</>}
               >
                 <p className="text-slate-700">{s.body}</p>
+                {s.unlocks && <p className="mt-3 inline-block rounded-full bg-navy-50 px-3 py-1 text-sm font-semibold text-navy">Opens the {TAB_LABELS[s.unlocks]} tab</p>}
                 {s.process && <ol className="mt-4 list-decimal space-y-1 pl-6 text-slate-800">{s.process.map((p) => <li key={p}>{p}</li>)}</ol>}
                 {s.extra && <p className="mt-4 text-slate-700">{s.extra}</p>}
                 {s.video && <div className="mt-4"><VideoEmbed title="Intro to CYC (video)" video={INTRO_VIDEO} /></div>}
@@ -940,6 +935,30 @@ export function SignInDialog({ open, onClose, onPreview }) {
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
       </div>
     </Dialog>
+  )
+}
+
+export function CompleteDialog({ open, onClose, onExplore }) {
+  return (
+    <>
+      {open && (
+        <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, i) => (
+            <span key={i} className="confetti" style={{ left: `${(i * 97) % 100}%`, background: ['#232D63', '#E07050', '#1F7A6D', '#6B4C9A', '#F2B84B'][i % 5], animationDelay: `${(i % 9) * 0.12}s`, animationDuration: `${2.4 + (i % 5) * 0.4}s` }} />
+          ))}
+        </div>
+      )}
+      <Dialog open={open} onClose={onClose} title="You’re all set!" description="Onboarding complete">
+        <div className="text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-navy text-3xl text-white" aria-hidden="true">✓</div>
+          <p className="mt-4 text-lg text-slate-800">You finished every Start Here step. The whole hub is now unlocked.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button onClick={onExplore}>Explore the hub</Button>
+            <Button variant="secondary" onClick={onClose}>Stay here</Button>
+          </div>
+        </div>
+      </Dialog>
+    </>
   )
 }
 

@@ -64,8 +64,20 @@ export const hubNav = (role) => [
   T.help,
 ]
 export const hubTabs = (role) => hubNav(role).flatMap((n) => n.items || [n])
-/* Tabs that stay open until the onboarding steps are done. */
+/* Tabs that are always open. */
 export const ALWAYS_OPEN = ['overview', 'start', 'help']
+/* Each step opens its tab once the step before it is done, so the tab is available while the step is current.
+   Everything else (Social Media, Leadership Tools) opens when all steps are done. */
+export function unlockedTabs(done) {
+  const open = new Set(ALWAYS_OPEN)
+  let reached = true
+  for (const s of STEPS) {
+    if (s.unlocks && (reached || done[s.id])) open.add(s.unlocks)
+    if (!done[s.id]) reached = false
+  }
+  if (STEPS.every((s) => done[s.id])) ['social', 'leadership'].forEach((t) => open.add(t))
+  return open
+}
 
 export const AVAILABILITY = {
   awaiting: { label: 'Awaiting materials', tone: 'amber' },
@@ -83,7 +95,7 @@ export const PREVIEW_CARDS = [
    `links`: extra link-outs shown in the step. url null => "coming soon". `to` => jump inside the hub. */
 export const STEPS = [
   {
-    id: 'welcome', title: 'Welcome to Nationals',
+    id: 'welcome', unlocks: 'chapter', title: 'Welcome to Nationals',
     body: 'CYC connects college student volunteers with small businesses through pro bono consulting. Chapters differ in the businesses they serve, but all share one mission. Start with a quick introduction to CYC National.',
     resource: { title: 'Intro to CYC (video)', format: 'Video', availability: 'available', note: 'Watch the intro video below.' },
     links: [
@@ -105,22 +117,22 @@ export const STEPS = [
     resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'The agreement itself is signed in DocuSign, not on this site.' },
   },
   {
-    id: 'linkedin', title: 'Add CYC to your LinkedIn',
+    id: 'linkedin', unlocks: 'national', title: 'Add CYC to your LinkedIn',
     body: 'Add Consult Your Community as a position in your LinkedIn profile. Use the CYC organization, not only "[Your school] at CYC". You can list both. This is how CYC knows who its alumni are, and how you can find them later. You do not need to post anything.',
     resource: { title: 'How to find CYC alumni on LinkedIn', format: 'Directions', availability: 'awaiting', note: 'Step-by-step directions for filtering alumni by school and industry are coming from the national team.' },
   },
   {
-    id: 'dues', title: 'Pay your dues, if your chapter collects them',
+    id: 'dues', unlocks: 'dues', title: 'Pay your dues, if your chapter collects them',
     body: 'Dues are paid online through the CYC donation page. Enter your name, email, and which chapter you are paying to. Your chapter sets its own amount.',
     resource: { title: 'Financials: dues and reimbursements', format: 'Payment instructions', availability: 'proposed', note: 'Open the Financials tab for the payment link and steps.', link: 'dues' },
   },
   {
-    id: 'expectations', title: 'Learn what is expected of you as a CYC member',
+    id: 'expectations', unlocks: 'expectations', title: 'Learn what is expected of you as a CYC member',
     body: 'Being a volunteer means more than client work: attending general body meetings, showing up for presentations, replying to clients on time, and keeping client information confidential. Also find your chapter’s communication channels so you know where to ask questions.',
     resource: { title: 'CYC Member Expectations', format: 'Guide', availability: 'proposed', note: 'Open Member Expectations for the full list, fundraising, and the impact dashboard.', link: 'expectations' },
   },
   {
-    id: 'engagement', title: 'Get ready for your first client engagement',
+    id: 'engagement', unlocks: 'engagement', title: 'Get ready for your first client engagement',
     body: 'When you are assigned to a client, use the engagement guides and templates: start with the Analyst Training Guide, then prepare your first meeting with a kickoff agenda.',
     resource: { title: 'Engagement Responsibilities', format: 'Training and templates', availability: 'proposed', note: 'Open Engagement Responsibilities for training by stage of an engagement and the toolkit.', link: 'engagement' },
   },
