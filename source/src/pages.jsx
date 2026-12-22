@@ -49,7 +49,7 @@ function PreviewShowcase({ onSignIn }) {
 }
 
 /* Background video through the YouTube player API: no playlist/loop parameter (that is what adds the prev/pause/next overlay),
-   looping is done by seeking back just before the end, and the video fades in only after the player UI has gone. */
+   looping is done by seeking back just before the end, and the player is sized so the centre of its frame (where YouTube draws prev / pause / next) sits outside the visible hero. */
 let ytReady
 function loadYT() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
@@ -64,11 +64,10 @@ function loadYT() {
 }
 function HeroVideo() {
   const host = useRef(null)
-  const [shown, setShown] = useState(false)
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   React.useEffect(() => {
     if (reduce) return undefined
-    let player, timer, fade, dead = false
+    let player, timer, dead = false
     loadYT().then((YT) => {
       if (dead || !host.current) return
       const el = document.createElement('div'); host.current.appendChild(el)
@@ -78,7 +77,6 @@ function HeroVideo() {
         events: {
           onReady: (e) => { e.target.mute(); e.target.playVideo() },
           onStateChange: (e) => {
-            if (e.data === 1 && !fade) fade = setTimeout(() => setShown(true), 2500)
             if (e.data === 0) { e.target.seekTo(1); e.target.playVideo() }
           },
         },
@@ -87,17 +85,16 @@ function HeroVideo() {
         try { const d = player.getDuration(); if (d && player.getCurrentTime() > d - 1.2) player.seekTo(1) } catch { /* player not ready */ }
       }, 400)
     }).catch(() => {})
-    return () => { dead = true; clearInterval(timer); clearTimeout(fade); try { player && player.destroy() } catch { /* already gone */ } }
+    return () => { dead = true; clearInterval(timer); try { player && player.destroy() } catch { /* already gone */ } }
   }, [reduce])
-  if (reduce) return null
-  return <div ref={host} className={`hero-yt pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden transition-opacity duration-1000 ${shown ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
+  if (reduce) return <img src={IMG.decade} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[75%_40%]" />
+  return <div ref={host} className="hero-yt pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden" aria-hidden="true" />
 }
 
 export function Landing({ onSignIn, onRequest }) {
   return (
     <>
       <section className="relative isolate overflow-hidden rounded-b-[3rem] bg-navy text-white md:rounded-b-[4rem]">
-        <img src={IMG.decade} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_40%]" />
         <HeroVideo />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/50 md:to-navy/20" aria-hidden="true" />
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-32">

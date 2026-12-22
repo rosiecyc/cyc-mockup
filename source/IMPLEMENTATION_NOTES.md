@@ -112,3 +112,7 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 
 ## Round 9
 - Landing background video now uses the YouTube player API instead of a looping playlist embed (the playlist parameter is what adds the faint previous / pause / next overlay). It loops by seeking back just before the end, starts one second in, and fades in after 2.5 seconds so the player UI is gone before it shows. If the video cannot load, the hero photo stays.
+
+## Round 10
+- Landing video starts immediately (no still photo first; the hero is plain navy until the first frame). The still photo is used only for visitors who prefer reduced motion.
+- The YouTube player is enlarged and offset so the centre of its frame, where YouTube draws the prev / pause / next overlay, falls outside the visible hero. Cleaner long-term option: host a short muted video file on the site instead of a YouTube embed.
