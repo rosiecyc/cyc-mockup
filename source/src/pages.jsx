@@ -6,7 +6,7 @@ import {
 } from './ui.jsx'
 import {
   ANNOUNCEMENT, BRAND_BOOKLET_URL, CHAPTERS, CONTACT_EMAIL, DOCUSIGN_GUIDE_URL, ENGAGEMENT_SAMPLES_URL, EVENTS, EXPECTATIONS, FAQS, FINANCIALS,
-  FUNDRAISING_DECK, FUNDRAISING_IDEAS, IMPACT, INTRO_VIDEO, IMPACT_DASHBOARD_URL, LEADER_TASKS, MGMT_CONSULTED_URL, NATIONAL_GUIDANCE, OPPORTUNITIES,
+  FUNDRAISING_DECK, FUNDRAISING_IDEAS, IMPACT, INTRO_VIDEO, IMPACT_DASHBOARD_URL, LEADER_TASKS, MGMT_CONSULTED_URL, OPPORTUNITIES, EVENT_TYPES, calendarEvents,
   POSTING_GUIDELINES, PREVIEW_CARDS, PUBLIC_NAV, REPORT_FIELDS, RESOURCES, RESOURCE_FORMATS, RESOURCE_TOPICS, ROLES, SOCIAL, STEPS,
   SUPPORT_TOPICS, TRAINING, TRAINING_GUIDE_DECK, TRAINING_TOPICS, UPLOAD_FOLDER_URL, WHAT_IS_CYC_DECK, DONATE_URL,
 } from './data.js'
@@ -47,11 +47,32 @@ function PreviewShowcase({ onSignIn }) {
   )
 }
 
+function HeroVideo() {
+  const ref = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduce) return null
+  const id = INTRO_VIDEO.embed.split('/').pop()
+  const cmd = (func) => ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*')
+  return (
+    <>
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <iframe ref={ref} title="Background video" tabIndex={-1}
+          src={`${INTRO_VIDEO.embed}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`}
+          allow="autoplay; encrypted-media" className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0" />
+      </div>
+      <button type="button" onClick={() => { cmd(playing ? 'pauseVideo' : 'playVideo'); setPlaying(!playing) }}
+        className="absolute bottom-4 right-4 z-10 rounded-full border border-white/70 bg-navy/70 px-4 py-2 text-sm font-semibold text-white hover:bg-navy">{playing ? 'Pause background video' : 'Play background video'}</button>
+    </>
+  )
+}
+
 export function Landing({ onSignIn, onRequest }) {
   return (
     <>
       <section className="relative isolate overflow-hidden rounded-b-[3rem] bg-navy text-white md:rounded-b-[4rem]">
-        <img src={IMG.decade} alt="A CYC volunteer smiling beside a Celebrating 10, a decade of impact banner" className="absolute inset-0 -z-10 h-full w-full object-cover object-[75%_40%]" />
+        <img src={IMG.decade} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_40%]" />
+        <HeroVideo />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/50 md:to-navy/20" aria-hidden="true" />
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-32">
           <div className="max-w-xl">
@@ -89,7 +110,7 @@ export function Landing({ onSignIn, onRequest }) {
 }
 
 /* ───────── Overview ───────── */
-export function Overview({ go, role, progress, leader, openResource }) {
+export function Overview({ go, role, progress, leader, openResource, locked }) {
   const nextStep = STEPS.find((s) => !progress.done[s.id])
   const featured = RESOURCES.filter((r) => r.featured && visibleTo(role)(r))
   const first = role === 'leader'
@@ -99,7 +120,7 @@ export function Overview({ go, role, progress, leader, openResource }) {
       : { title: 'Onboarding complete', text: 'All steps are checked.', cta: 'Review steps', onClick: () => go('start') }
   const cards = [
     { ...first, img: IMG.hands2, pos: 'object-[50%_35%]' },
-    { title: 'See your chapter’s impact', text: 'Client feedback and chapter results.', cta: 'Open the dashboard', href: IMPACT_DASHBOARD_URL, img: IMG.flag, pos: 'object-[50%_30%]' },
+    { title: 'Member expectations', text: 'What it means to be a CYC volunteer.', cta: 'See expectations', onClick: () => go('expectations'), img: IMG.flag, pos: 'object-[50%_30%]' },
     { title: 'Find a CYC Chapter', text: 'Explore the map and find contacts.', cta: 'Find your chapter', onClick: () => go('chapter'), img: IMG.listen, pos: 'object-[50%_35%]' },
   ]
   const todo = role === 'leader' ? LEADER_TASKS.filter((t) => !leader.done[t.id]).slice(0, 3) : STEPS.filter((s) => !progress.done[s.id]).slice(0, 3)
@@ -118,6 +139,12 @@ export function Overview({ go, role, progress, leader, openResource }) {
   return (
     <div className="space-y-16">
       <PageHeader eyebrow="Your path forward" title="Everything you need to get started." image={IMG.hands} pos="object-[50%_40%]" />
+      {locked && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-navy/20 bg-navy-50 p-6">
+          <p className="font-semibold text-navy">Complete Start Here to unlock the rest of the hub. {progress.count} of {progress.total} steps done.</p>
+          <Button onClick={() => go('start')}>Go to Start Here <Arrow /></Button>
+        </div>
+      )}
       <ul className="grid gap-6 md:grid-cols-3">
         {cards.map((c) => (
           <li key={c.title}>
@@ -198,13 +225,14 @@ export function Overview({ go, role, progress, leader, openResource }) {
 }
 
 /* ───────── Start Here ───────── */
-export function StartHere({ progress, go }) {
+export function StartHere({ progress, go, locked }) {
   const [open, setOpen] = useState(STEPS[0].id)
   const pct = Math.round((progress.count / progress.total) * 100)
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="Onboarding pathway" title="Start Here" intro="Six short steps to get oriented." image={IMG.house} pos="object-[50%_30%]" />
       <div className="rounded-3xl bg-navy-50 p-6">
+        {locked && <p className="mb-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-navy" role="status">Finish all {progress.total} steps to unlock the rest of the hub.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-navy" id="prog-label">{progress.count} of {progress.total} steps complete</p>
           <button type="button" onClick={progress.reset} className="text-sm font-semibold text-navy underline underline-offset-4">Reset progress</button>
@@ -276,27 +304,25 @@ export function Expectations() {
       <section aria-labelledby="ex-fund">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-fund">How to fundraise</span></Heading>
                 <div className="mt-6"><DeckEmbed title="Fundraising with CYC (deck)" deck={FUNDRAISING_DECK} /></div>
-        <ul className="mt-6 grid gap-5 md:grid-cols-3">
-          {FUNDRAISING_IDEAS.map((x) => (
-            <li key={x.id} className="rounded-2xl border border-slate-200 p-6">
-              <h3 className="font-serif text-xl italic font-semibold text-navy">{x.title}</h3>
-              <p className="mt-2 text-slate-700">{x.text}</p>
-            </li>
-          ))}
-        </ul>
       </section>
 
-      <section aria-labelledby="ex-impact" className="rounded-3xl bg-navy-50 p-7 md:p-10">
-        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-impact">See your chapter’s impact</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">Client feedback and chapter results, open to all members.</p>
-        <ol className="mt-5 list-decimal space-y-2 pl-6 text-slate-800">{IMPACT.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-        <Button href={IMPACT_DASHBOARD_URL} target="_blank" rel="noreferrer" className="mt-6">Open the impact dashboard<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
-      </section>
 
       <section aria-labelledby="ex-post">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-post">Posting guidelines</span></Heading>
         <p className="mt-2 text-slate-700">Proposed, not yet official.</p>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-800">{POSTING_GUIDELINES.map((g) => <li key={g}>{g}</li>)}</ul>
+      </section>
+
+      <section aria-labelledby="ex-more" className="rounded-[2rem] bg-navy-50 p-7 md:p-10">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ex-more">Want to contribute more?</span></Heading>
+        <ul className="mt-5 grid gap-5 md:grid-cols-2">
+          {FUNDRAISING_IDEAS.map((x) => (
+            <li key={x.id} className="rounded-2xl bg-white p-6">
+              <h3 className="font-serif text-xl italic font-semibold text-navy">{x.title}</h3>
+              <p className="mt-2 text-slate-700">{x.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="ex-res" className="rounded-3xl border border-slate-200 p-7">
@@ -439,6 +465,82 @@ export function ResourceDetail({ id, onClose }) {
   )
 }
 
+/* ───────── Color-coded event calendar ───────── */
+function EventCalendar() {
+  const now = new Date()
+  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
+  const first = new Date(ym.y, ym.m, 1)
+  const days = new Date(ym.y, ym.m + 1, 0).getDate()
+  const evs = calendarEvents(ym.y, ym.m)
+  const cells = [...Array(first.getDay()).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)]
+  while (cells.length % 7) cells.push(null)
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
+  const title = first.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+  const shift = (n) => setYm(({ y, m }) => { const d = new Date(y, m + n, 1); return { y: d.getFullYear(), m: d.getMonth() } })
+  const isToday = (d) => d && ym.y === now.getFullYear() && ym.m === now.getMonth() && d === now.getDate()
+  const undated = EVENTS.filter((e) => !e.rule)
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_17rem]">
+      <div className="rounded-[2rem] border border-slate-200 p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="h-10 w-10 rounded-full border border-slate-300 text-navy hover:bg-navy-50"><span aria-hidden="true">‹</span></button>
+          <h3 className="font-serif text-2xl italic font-semibold text-navy" aria-live="polite">{title}</h3>
+          <button type="button" onClick={() => shift(1)} aria-label="Next month" className="h-10 w-10 rounded-full border border-slate-300 text-navy hover:bg-navy-50"><span aria-hidden="true">›</span></button>
+        </div>
+        <table className="mt-4 w-full table-fixed border-collapse text-sm">
+          <caption className="sr-only">{title} events</caption>
+          <thead><tr>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <th key={d} scope="col" className="pb-2 text-xs font-bold uppercase tracking-wide text-slate-600">{d}</th>)}</tr></thead>
+          <tbody>
+            {weeks.map((w, i) => (
+              <tr key={i}>
+                {w.map((d, j) => {
+                  const e = evs.find((x) => x.day === d)
+                  return (
+                    <td key={j} className={`h-14 border border-slate-100 p-1 align-top sm:h-20 ${d ? '' : 'bg-slate-50'}`}>
+                      {d && <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${isToday(d) ? 'bg-navy text-white' : 'text-slate-700'}`}>{d}</span>}
+                      {e && (
+                        <>
+                          <span className="mt-1 hidden rounded px-1.5 py-0.5 text-xs font-semibold leading-tight text-white sm:block" style={{ background: EVENT_TYPES[e.type].color }}>{EVENT_TYPES[e.type].short}<span className="sr-only">, {e.time}</span></span>
+                          <span className="mx-auto mt-1 block h-2.5 w-2.5 rounded-full sm:hidden" style={{ background: EVENT_TYPES[e.type].color }}><span className="sr-only">{e.title}, {e.time}</span></span>
+                        </>
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul className="mt-4 space-y-2" aria-label={`Events in ${title}`}>
+          {evs.length === 0 && <li className="text-sm text-slate-600">No dated events this month.</li>}
+          {evs.map((e) => (
+            <li key={e.day} className="flex items-center gap-3 text-sm text-slate-800">
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: EVENT_TYPES[e.type].color }} aria-hidden="true" />
+              <span><strong>{first.toLocaleString('en-US', { month: 'short' })} {e.day}</strong> · {e.title} · {e.time}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <aside className="space-y-4" aria-label="Calendar key">
+        <ul className="space-y-2">
+          {Object.entries(EVENT_TYPES).map(([k, v]) => (
+            <li key={k} className="flex items-center gap-3 font-semibold text-ink"><span className="h-4 w-4 rounded" style={{ background: v.color }} aria-hidden="true" />{k}</li>
+          ))}
+        </ul>
+        <div className="rounded-2xl bg-navy-50 p-4 text-sm text-slate-800">
+          <p className="font-semibold text-navy">{EVENTS[0].title}</p>
+          <p className="mt-1">{EVENTS[0].date}</p>
+          <p className="mt-1">{EVENTS[0].text}</p>
+        </div>
+        <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-sm text-slate-700">
+          <p className="font-semibold text-navy">Dates to be added</p>
+          <ul className="mt-2 space-y-1">{undated.map((e) => <li key={e.id} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: EVENT_TYPES[e.type].color }} aria-hidden="true" />{e.title}</li>)}</ul>
+        </div>
+      </aside>
+    </div>
+  )
+}
+
 /* ───────── National Opportunities ───────── */
 export function National() {
   return (
@@ -447,17 +549,7 @@ export function National() {
 
       <section aria-labelledby="nat-cal">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="nat-cal">Calendar of events</span></Heading>
-                <div className="mt-4"><SampleNote>These are sample entries. Real dates and sign-up links will be added by the national team.</SampleNote></div>
-        <ul className="mt-6 grid gap-5 md:grid-cols-2">
-          {EVENTS.map((e) => (
-            <li key={e.id} className="rounded-2xl border border-slate-200 p-6">
-              <Tag>{e.type}</Tag>
-              <h3 className="mt-3 font-serif text-xl italic font-semibold text-navy">{e.title}</h3>
-              <p className="mt-1 text-sm text-slate-600">{e.date}</p>
-              <p className="mt-2 text-slate-700">{e.text}</p>
-            </li>
-          ))}
-        </ul>
+        <EventCalendar />
       </section>
 
       <section aria-labelledby="nat-opp">
@@ -640,8 +732,7 @@ export function Financials() {
 
       <section className="rounded-3xl bg-navy-50 p-7" aria-labelledby="fi-reimb">
         <Heading as="h2" className="text-2xl sm:text-3xl"><span id="fi-reimb">Reimbursements</span></Heading>
-        <p className="mt-2 max-w-2xl text-slate-700">How to get reimbursed for a CYC engagement, event, or outing. A clearer list of what is and is not covered is being prepared.</p>
-        <div className="mt-4"><SampleNote>These are placeholders until the national team provides the rules and process.</SampleNote></div>
+        <div className="mt-4"><SampleNote>This is general, draft guidance. The national team will confirm the full rules and process.</SampleNote></div>
         <dl className="mt-4 divide-y divide-slate-300">{FINANCIALS.reimbursementPoints.map(Row)}</dl>
       </section>
 
@@ -735,6 +826,12 @@ export function Chapter() {
     <div className="space-y-8">
       <PageHeader eyebrow="Explore CYC" title="Find a CYC Chapter" intro="27 chapters. Tap a pin to see who to contact." image={IMG.decade} pos="object-[50%_40%]" />
       <ChapterMap chapters={CHAPTERS} selected={sel} onSelect={setSel} />
+      <section aria-labelledby="ch-impact" className="rounded-[2rem] bg-navy-50 p-7 md:p-10">
+        <Heading as="h2" className="text-2xl sm:text-3xl"><span id="ch-impact">See your chapter’s impact</span></Heading>
+        <p className="mt-2 max-w-2xl text-slate-700">Client feedback and chapter results, open to all members.</p>
+        <ol className="mt-5 list-decimal space-y-2 pl-6 text-slate-800">{IMPACT.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        <Button href={IMPACT_DASHBOARD_URL} target="_blank" rel="noreferrer" className="mt-6">Open the impact dashboard<span className="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></Button>
+      </section>
       <SampleNote>Chapter names and map pins are real. Bracketed details are placeholders until each chapter verifies its website, advisor, and leadership. Engagement samples are shared across chapters from one Google Drive folder. Whether members can contact other chapters’ members through the hub is still under discussion.</SampleNote>
       <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
         <div>
@@ -764,11 +861,6 @@ export function Chapter() {
                 </dl>
               </div>
             ))}
-          </section>
-          <section className="rounded-3xl bg-navy-50 p-7">
-            <p className="text-xs font-bold uppercase tracking-widest text-navy">National guidance · proposed</p>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-800">{NATIONAL_GUIDANCE.map((g) => <li key={g}>{g}</li>)}</ul>
-            <p className="mt-4 text-sm text-slate-700">Where your chapter’s instructions differ, follow your chapter and ask your leadership if unsure.</p>
           </section>
         </div>
       </div>

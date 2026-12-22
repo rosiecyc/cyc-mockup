@@ -94,3 +94,13 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 - Eight new event photos added. Full-width hero with the "Celebrating 10" photo on the landing page. "What's inside" is now an interactive showcase (list left, photo right).
 - Every hub page opens with a photo banner. Overview cards have photo tops.
 - Filler copy trimmed. Sample-content notices collapse into a small "Sample content" pill.
+
+## Round 7
+- Top nav grouped: Membership (Expectations, Engagement, Financials) and Community (National Opportunities, Social Media, Find a Chapter) drop-downs.
+- Only Overview, Start Here and Help are open until all six Start Here steps are checked. A "Unlock all tabs (demo)" switch is in the preview bar for reviewers.
+- Public links (Chapters, Leadership, Podcast, Donate) point to the real consultyourcommunity.org pages, in the header, footer and Start Here.
+- National Opportunities: color-coded month calendar. Congress calls follow the 4th-Sunday rule from the national calendar file.
+- Landing hero has a muted looping background video (the Welcome video) with a pause button. Not shown to people who prefer reduced motion.
+- DocuSign guide removed from the member view, kept in Leadership Tools.
+- Impact dashboard moved to Find a CYC Chapter. Fundraising ideas moved to "Want to contribute more?". National guidance box removed. Draft reimbursement info added.
+- Footer follows the reference (links with dividers, email). Social icons are not included yet because the account links are not confirmed.

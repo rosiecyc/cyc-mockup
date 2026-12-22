@@ -1,6 +1,6 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Emblem, Logo, useChecklist } from './ui.jsx'
-import { ANNOUNCEMENT, LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubTabs } from './data.js'
+import { ALWAYS_OPEN, ANNOUNCEMENT, CONTACT_EMAIL, LEADER_TASKS, PUBLIC_NAV, PUBLIC_SITE, ROLES_VIEW, STEPS, hubNav } from './data.js'
 import {
   AnnouncementDialog, Chapter, Engagement, Expectations, Financials, Help, Landing, LeadershipTools, National, Overview, RequestDialog, ResourceDetail, SignInDialog, Social, StartHere,
 } from './pages.jsx'
@@ -41,15 +41,61 @@ function SiteHeader({ onMemberHub, onExit }) {
   )
 }
 
-function HubNav({ tabs, tab, go }) {
+const Lock = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" className="ml-1.5 inline-block"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg>
+)
+const tabCls = (on) => `inline-flex items-center whitespace-nowrap border-b-4 px-3 py-4 text-sm font-semibold sm:px-4 sm:text-base ${on ? 'border-navy text-navy' : 'border-transparent text-slate-700 hover:text-navy'}`
+
+function NavGroup({ group, tab, go, isLocked }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  const btn = useRef(null)
+  const active = group.items.some((i) => i.id === tab)
+  useEffect(() => {
+    if (!open) return
+    const onDoc = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus() } }
+    document.addEventListener('mousedown', onDoc); document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey) }
+  }, [open])
+  return (
+    <div ref={box} className="relative">
+      <button ref={btn} type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)} className={tabCls(active)}>
+        {group.label}
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={`ml-2 transition-transform ${open ? 'rotate-180' : ''}`}><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      </button>
+      {open && (
+        <ul className="absolute left-0 top-full z-30 mt-1 min-w-[16rem] overflow-hidden rounded-2xl border border-slate-200 bg-white py-2 shadow-xl">
+          {group.items.map((i) => {
+            const locked = isLocked(i.id)
+            return (
+              <li key={i.id}>
+                <button type="button" aria-current={tab === i.id ? 'page' : undefined} aria-disabled={locked || undefined}
+                  onClick={() => { setOpen(false); go(i.id) }}
+                  className={`flex w-full items-center px-5 py-3 text-left font-semibold hover:bg-navy-50 ${tab === i.id ? 'text-navy' : locked ? 'text-slate-500' : 'text-slate-800'}`}>
+                  {i.label}{locked && <><Lock /><span className="sr-only"> (locked until Start Here is complete)</span></>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function HubNav({ nav, tab, go, isLocked }) {
   return (
     <div className="border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <nav aria-label="Member hub" className="-mb-px flex overflow-x-auto">
-          {tabs.map((t) => (
-            <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}
-              className={`whitespace-nowrap border-b-4 px-3 py-4 text-sm font-semibold sm:px-4 sm:text-base ${tab === t.id ? 'border-navy text-navy' : 'border-transparent text-slate-700 hover:text-navy'}`}>{t.label}</button>
-          ))}
+        <nav aria-label="Member hub" className="-mb-px flex flex-wrap items-center">
+          {nav.map((n) => n.items
+            ? <NavGroup key={n.label} group={n} tab={tab} go={go} isLocked={isLocked} />
+            : (
+              <button key={n.id} type="button" aria-current={tab === n.id ? 'page' : undefined} aria-disabled={isLocked(n.id) || undefined} onClick={() => go(n.id)} className={`${tabCls(tab === n.id)} ${isLocked(n.id) ? 'text-slate-500' : ''}`}>
+                {n.label}{isLocked(n.id) && <><Lock /><span className="sr-only"> (locked until Start Here is complete)</span></>}
+              </button>
+            ))}
         </nav>
       </div>
     </div>
@@ -66,10 +112,16 @@ export default function App() {
   const progress = useChecklist('cyc-hub-demo-progress', STEP_IDS)
   const leader = useChecklist('cyc-hub-demo-leadership', LEADER_IDS)
   const main = useRef(null)
-  const tabs = hubTabs(role)
+  const isLockedRef = useRef(() => false)
+  const [unlockAll, setUnlockAll] = useState(false)
+  const nav = hubNav(role)
+  const onboarded = progress.count === progress.total || unlockAll
+  const isLocked = (id) => !onboarded && !ALWAYS_OPEN.includes(id)
 
+  isLockedRef.current = (id) => !(progress.count === progress.total || unlockAll) && !ALWAYS_OPEN.includes(id)
   const go = useCallback((t) => {
     if (t === 'training' || t === 'toolkit') { setLibView(t); t = 'engagement' }
+    if (isLockedRef.current(t)) t = 'start'
     setTab(t); window.scrollTo({ top: 0 }); setTimeout(() => main.current?.focus({ preventScroll: true }), 0)
   }, [])
   const changeRole = (r) => { setRole(r); if (r === 'member' && tab === 'leadership') go('overview') }
@@ -79,8 +131,8 @@ export default function App() {
   const openResource = (id) => setResource(id)
 
   const page = {
-    overview: <Overview go={go} role={role} progress={progress} leader={leader} openResource={openResource} />,
-    start: <StartHere progress={progress} go={go} />,
+    overview: <Overview go={go} role={role} progress={progress} leader={leader} openResource={openResource} locked={!onboarded} />,
+    start: <StartHere progress={progress} go={go} locked={!onboarded} />,
     expectations: <Expectations />,
     engagement: <Engagement view={libView} setView={setLibView} role={role} setResource={openResource} />,
     leadership: <LeadershipTools leader={leader} />,
@@ -105,13 +157,17 @@ export default function App() {
                   {ROLES_VIEW.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                 </select>
               </label>
+              <label className="flex items-center gap-2 text-slate-800">
+                <input type="checkbox" checked={unlockAll} onChange={(e) => setUnlockAll(e.target.checked)} className="h-4 w-4 accent-[#232D63]" />
+                <span>Unlock all tabs (demo)</span>
+              </label>
               <span className="flex gap-4 font-semibold text-navy">
                 <a href={PUBLIC_SITE} target="_blank" rel="noreferrer" className="underline underline-offset-4">Public website<span className="sr-only"> (opens in a new tab)</span></a>
                 <button type="button" onClick={exit} className="underline underline-offset-4">Exit preview</button>
               </span>
             </div>
           </div>
-          <HubNav tabs={tabs} tab={tab} go={go} />
+          <HubNav nav={nav} tab={tab} go={go} isLocked={isLocked} />
         </>
       )}
       <main id="main" ref={main} tabIndex={-1} className="outline-none">
@@ -122,9 +178,19 @@ export default function App() {
         )}
       </main>
       <footer className="mt-16 bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12 sm:px-8">
-          <div className="flex items-center gap-4"><Emblem className="h-10 w-10 text-white" /><p className="max-w-md text-sm text-blue-100">The Member Hub is a prototype. Sample content is clearly labeled and is not approved CYC material.</p></div>
-          <a href={PUBLIC_SITE} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">Back to the public website</a>
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-12 sm:px-8">
+          <Logo light />
+          <div className="mt-8 border-t border-white/20 pt-6">
+            <p className="text-sm text-blue-200">© {new Date().getFullYear()} Consult Your Community. Member Hub prototype: sample content is labeled and is not approved CYC material.</p>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-6">
+              <nav aria-label="Footer" className="flex flex-wrap items-center text-sm font-bold uppercase tracking-wide">
+                {PUBLIC_NAV.map((l, i) => (
+                  <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className={`px-4 py-1 hover:underline ${i ? 'border-l border-white/40' : 'pl-0'}`}>{l.label}<span className="sr-only"> (opens public website)</span></a>
+                ))}
+              </nav>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a>
+            </div>
+          </div>
         </div>
       </footer>
 

@@ -31,10 +31,10 @@ export const PUBLIC_SITE = 'https://consultyourcommunity.org/'
 
 // Each link needs its real destination confirmed with the web owner.
 export const PUBLIC_NAV = [
-  { label: 'Chapters', href: PUBLIC_SITE },
-  { label: 'Leadership', href: PUBLIC_SITE },
-  { label: 'Podcast', href: PUBLIC_SITE },
-  { label: 'Donate', href: PUBLIC_SITE },
+  { label: 'Chapters', href: 'https://consultyourcommunity.org/chapters/' },
+  { label: 'Leadership', href: 'https://consultyourcommunity.org/know/leadership/' },
+  { label: 'Podcast', href: 'https://consultyourcommunity.org/hear/podcast/' },
+  { label: 'Donate', href: 'https://consultyourcommunity.org/love/donate/' },
 ]
 
 export const ROLES_VIEW = [
@@ -42,20 +42,30 @@ export const ROLES_VIEW = [
   { id: 'leader', label: 'Chapter Leadership' },
 ]
 
-const BASE_TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'start', label: 'Start Here' },
-  { id: 'expectations', label: 'Member Expectations' },
-  { id: 'engagement', label: 'Engagement Responsibilities' },
-  { id: 'national', label: 'National Opportunities' },
-  { id: 'social', label: 'Social Media' },
-  { id: 'dues', label: 'Financials' },
-  { id: 'chapter', label: 'Find a CYC Chapter' },
-  { id: 'help', label: 'Help' },
+const T = {
+  overview: { id: 'overview', label: 'Overview' },
+  start: { id: 'start', label: 'Start Here' },
+  expectations: { id: 'expectations', label: 'Member Expectations' },
+  engagement: { id: 'engagement', label: 'Engagement Responsibilities' },
+  dues: { id: 'dues', label: 'Financials' },
+  national: { id: 'national', label: 'National Opportunities' },
+  social: { id: 'social', label: 'Social Media' },
+  chapter: { id: 'chapter', label: 'Find a CYC Chapter' },
+  leadership: { id: 'leadership', label: 'Leadership Tools' },
+  help: { id: 'help', label: 'Help' },
+}
+/* Top navigation. Items with `items` render as drop-down menus. */
+export const hubNav = (role) => [
+  T.overview,
+  T.start,
+  { label: 'Membership', items: [T.expectations, T.engagement, T.dues] },
+  { label: 'Community', items: [T.national, T.social, T.chapter] },
+  ...(role === 'leader' ? [T.leadership] : []),
+  T.help,
 ]
-export const hubTabs = (role) => (role === 'leader'
-  ? [...BASE_TABS.slice(0, 4), { id: 'leadership', label: 'Leadership Tools' }, ...BASE_TABS.slice(4)]
-  : BASE_TABS)
+export const hubTabs = (role) => hubNav(role).flatMap((n) => n.items || [n])
+/* Tabs that stay open until the onboarding steps are done. */
+export const ALWAYS_OPEN = ['overview', 'start', 'help']
 
 export const AVAILABILITY = {
   awaiting: { label: 'Awaiting materials', tone: 'amber' },
@@ -89,11 +99,10 @@ export const STEPS = [
     body: 'Every new Business Analyst signs the Volunteer Agreement when they start with their chapter. Check the box below to confirm you have signed it.',
     process: [
       'If you are not sure what this is, talk to your chapter president.',
-      'Chapter presidents send the agreement through DocuSign. They can follow the guide below.',
+      'Your chapter president sends the agreement through DocuSign.',
       'When you have signed, check the box at the bottom of this step.',
     ],
     resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'The agreement itself is signed in DocuSign, not on this site.' },
-    links: [{ label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL }],
   },
   {
     id: 'linkedin', title: 'Add CYC to your LinkedIn',
@@ -233,12 +242,32 @@ export const RESOURCES = [
 
 /* ───────── National Opportunities ───────── */
 // Sample entries. The national team would keep this calendar up to date.
+export const EVENT_TYPES = {
+  'Congress call': { color: '#232D63', short: 'Congress call' },
+  'Civic conversation': { color: '#B84A2E', short: 'Civic conversation' },
+  'Recruiting event': { color: '#1F7A6D', short: 'Recruiting' },
+  'Town hall': { color: '#6B4C9A', short: 'Town hall' },
+}
 export const EVENTS = [
-  { id: 'e1', type: 'Congress call', title: 'Chapter Congress Call', date: '4th Sunday of each month, 2:30 PM ET · Next: '+'Dec 27, 2026, Jan 24, 2027, Feb 28, 2027', text: 'Mandatory for chapter presidents (or a designated delegate), optional but encouraged for exec board members. Dates from the national team’s calendar.' },
-  { id: 'e2', type: 'Civic conversation', title: 'Civic conversation with a guest speaker', date: '[Date to be added]', text: 'Speakers join to talk about small business and community. Attendance from members makes a big difference.' },
+  { id: 'e1', type: 'Congress call', title: 'Chapter Congress Call', time: '2:30 PM ET', rule: 'Every 4th Sunday', date: '4th Sunday of each month, 2:30 PM ET', text: 'Mandatory for chapter presidents (or a designated delegate). Optional but encouraged for exec board members.' },
+  { id: 'e2', type: 'Civic conversation', title: 'Civic conversation with a guest speaker', date: '[Date to be added]', text: 'Guest speakers on small business and community.' },
   { id: 'e3', type: 'Recruiting event', title: 'Recruiting event', date: '[Date to be added]', text: 'Help bring new volunteers and clients to CYC.' },
-  { id: 'e4', type: 'Town hall', title: 'National town hall', date: '[Date to be added]', text: 'Hear updates from national and ask questions.' },
+  { id: 'e4', type: 'Town hall', title: 'National town hall', date: '[Date to be added]', text: 'Updates from national, and your questions.' },
 ]
+/* Dated events for a month (month is 0-11). Congress calls follow the 4th-Sunday rule from Aug 2026; Nov 22, 2026 is skipped. */
+export function calendarEvents(year, month) {
+  const out = []
+  let sundays = 0
+  for (let d = 1; d <= 31; d++) {
+    const dt = new Date(year, month, d)
+    if (dt.getMonth() !== month) break
+    if (dt.getDay() === 0 && ++sundays === 4) {
+      const skip = year === 2026 && month === 10 && d === 22
+      if (new Date(year, month, d) >= new Date(2026, 7, 1) && !skip) out.push({ day: d, ...EVENTS[0] })
+    }
+  }
+  return out
+}
 
 export const OPPORTUNITIES = [
   { id: 'ntf', title: 'National Task Force (NTF)', text: 'Applications open once or twice a year. When they are open, you will see an announcement when you sign in.', note: 'Dates and how to apply to be announced.' },
@@ -264,7 +293,6 @@ export const EXPECTATIONS = [
 export const FUNDRAISING_IDEAS = [
   { id: 'indiv', title: 'Set up an individual fundraising page', text: 'Think of it as a personal donating profile, connected to a shared campaign. Use it for any fundraising you do. Please do not Venmo national directly anymore.' },
   { id: 'chip', title: 'Restaurant fundraising nights', text: 'Some chapters have held fundraising nights, such as at Chipotle, where a share of sales goes to national. Ask your chapter leadership or national how to set one up.' },
-  { id: 'dues', title: 'Chapter dues', text: 'If your chapter collects dues, they are paid online through the CYC donation page. See the Financials tab.' },
 ]
 
 export const IMPACT = {
@@ -332,11 +360,12 @@ export const FINANCIALS = {
     'Pay by credit card, Venmo, or PayPal.',
   ],
   reimbursementPoints: [
-    ['What you can be reimbursed for', '[Rules to be provided by the national team]'],
-    ['What is not covered', '[Rules to be provided by the national team]'],
+    ['What you can be reimbursed for', 'Expenses for CYC engagements, events, and outings, such as event supplies, printing, and chapter activities.'],
+    ['Before you spend', 'Check with your chapter president first, and keep your receipts.'],
+    ['What is not covered', '[To be confirmed by the national team]'],
     ['How to request reimbursement', '[Process and form to be provided]'],
-    ['Who to ask', '[Contact to be provided]'],
   ],
+
   faqs: [
     { q: 'Do all members pay dues?', a: 'Dues are set by each chapter, so the answer depends on your chapter. Ask your chapter leadership.' },
     { q: 'How do I pay?', a: 'Use the CYC donation page and choose your chapter. Please do not Venmo national directly.' },
