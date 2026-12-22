@@ -48,17 +48,49 @@ function PreviewShowcase({ onSignIn }) {
   )
 }
 
+/* Background video through the YouTube player API: no playlist/loop parameter (that is what adds the prev/pause/next overlay),
+   looping is done by seeking back just before the end, and the video fades in only after the player UI has gone. */
+let ytReady
+function loadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
+  if (!ytReady) {
+    ytReady = new Promise((res) => {
+      const prev = window.onYouTubeIframeAPIReady
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); res(window.YT) }
+      const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t)
+    })
+  }
+  return ytReady
+}
 function HeroVideo() {
+  const host = useRef(null)
+  const [shown, setShown] = useState(false)
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  React.useEffect(() => {
+    if (reduce) return undefined
+    let player, timer, fade, dead = false
+    loadYT().then((YT) => {
+      if (dead || !host.current) return
+      const el = document.createElement('div'); host.current.appendChild(el)
+      player = new YT.Player(el, {
+        videoId: INTRO_VIDEO.embed.split('/').pop(),
+        playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1, rel: 0, iv_load_policy: 3, cc_load_policy: 0, start: 1 },
+        events: {
+          onReady: (e) => { e.target.mute(); e.target.playVideo() },
+          onStateChange: (e) => {
+            if (e.data === 1 && !fade) fade = setTimeout(() => setShown(true), 2500)
+            if (e.data === 0) { e.target.seekTo(1); e.target.playVideo() }
+          },
+        },
+      })
+      timer = setInterval(() => {
+        try { const d = player.getDuration(); if (d && player.getCurrentTime() > d - 1.2) player.seekTo(1) } catch { /* player not ready */ }
+      }, 400)
+    }).catch(() => {})
+    return () => { dead = true; clearInterval(timer); clearTimeout(fade); try { player && player.destroy() } catch { /* already gone */ } }
+  }, [reduce])
   if (reduce) return null
-  const id = INTRO_VIDEO.embed.split('/').pop()
-  return (
-    <div className="pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden" aria-hidden="true">
-      <iframe title="Background video" tabIndex={-1}
-        src={`${INTRO_VIDEO.embed}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0`}
-        allow="autoplay; encrypted-media" className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.35] border-0" />
-    </div>
-  )
+  return <div ref={host} className={`hero-yt pointer-events-none absolute inset-0 -z-10 select-none overflow-hidden transition-opacity duration-1000 ${shown ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />
 }
 
 export function Landing({ onSignIn, onRequest }) {

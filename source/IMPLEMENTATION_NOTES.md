@@ -109,3 +109,6 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 - Tabs unlock step by step: each Start Here step opens its tab once the step before it is done (welcome → Find a CYC Chapter, LinkedIn → National Opportunities, dues → Financials, expectations → Member Expectations, engagement → Engagement Responsibilities). Social Media and Leadership Tools open when all six are done.
 - Completing the last step shows an "You're all set" pop-up with confetti (no motion for reduced-motion users).
 - Landing background video: pause button removed, YouTube controls hidden and the frame is scaled to crop the player chrome.
+
+## Round 9
+- Landing background video now uses the YouTube player API instead of a looping playlist embed (the playlist parameter is what adds the faint previous / pause / next overlay). It loops by seeking back just before the end, starts one second in, and fades in after 2.5 seconds so the player UI is gone before it shows. If the video cannot load, the hero photo stays.
