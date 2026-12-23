@@ -116,3 +116,7 @@ For GitHub Pages, publish the built `dist/index.html` as `index.html` in the rep
 ## Round 10
 - Landing video starts immediately (no still photo first; the hero is plain navy until the first frame). The still photo is used only for visitors who prefer reduced motion.
 - The YouTube player is enlarged and offset so the centre of its frame, where YouTube draws the prev / pause / next overlay, falls outside the visible hero. Cleaner long-term option: host a short muted video file on the site instead of a YouTube embed.
+
+## Round 11: plain-language pass
+- Start Here is now seven one-action steps: watch the video, find your chapter and advisor, sign the agreement, add CYC to LinkedIn, pay dues, read expectations, get ready for your first client. Finishing a step opens the next one.
+- Rewrote copy across the hub in plainer, shorter language (steps, training and resource descriptions, expectations, FAQs, notes, dialogs).

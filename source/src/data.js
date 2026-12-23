@@ -86,55 +86,55 @@ export const AVAILABILITY = {
 }
 
 export const PREVIEW_CARDS = [
-  { id: 'start', title: 'Start Here', text: 'Get oriented and prepare for your first engagement.' },
-  { id: 'toolkit', title: 'Consulting Toolkit', text: 'Find practical templates and guides.' },
-  { id: 'chapter', title: 'Find Your Chapter', text: 'Connect with your chapter and its resources.' },
+  { id: 'start', title: 'Start Here', text: 'Your first steps as a CYC volunteer.' },
+  { id: 'toolkit', title: 'Consulting Toolkit', text: 'Templates and guides for your client work.' },
+  { id: 'chapter', title: 'Find Your Chapter', text: 'Find your chapter and its advisor.' },
 ]
 
 /* ───────── Onboarding (members / Business Analysts) ─────────
-   `links`: extra link-outs shown in the step. url null => "coming soon". `to` => jump inside the hub. */
+   One thing per step. `cta` jumps to a tab in the hub. `unlocks` is the tab that opens when the step becomes current. */
 export const STEPS = [
   {
-    id: 'welcome', unlocks: 'chapter', title: 'Welcome to Nationals',
-    body: 'CYC connects college student volunteers with small businesses through pro bono consulting. Chapters differ in the businesses they serve, but all share one mission. Start with a quick introduction to CYC National.',
-    resource: { title: 'Intro to CYC (video)', format: 'Video', availability: 'available', note: 'Watch the intro video below.' },
-    links: [
-      { label: 'Meet the leadership team', url: 'public:leadership' },
-      { label: 'CYC resources and perks (including Canva Pro)', url: 'https://docs.google.com/spreadsheets/d/1SzUTrTEBMEhOJsDFUZqvrspwtVRoPU8XNr0-5p2XdG0/edit?gid=0#gid=0' },
-    ],
-    embed: 'whatIsCyc',
+    id: 'welcome', title: 'Watch the intro video',
+    body: 'Start here. This short video is a welcome to CYC and what we do. Watch it first, then move on to the next step.',
     video: true,
-    extra: 'Who is who: every chapter has a Chapter Advisor in addition to student leadership. You can find yours on the Find a CYC Chapter tab.',
+    links: [{ label: 'Meet the CYC leadership team', url: 'public:leadership' }],
+    check: 'I watched the video',
   },
   {
-    id: 'agreement', required: true, title: 'Confirm you have signed your Volunteer Agreement',
-    body: 'Every new Business Analyst signs the Volunteer Agreement when they start with their chapter. Check the box below to confirm you have signed it.',
-    process: [
-      'If you are not sure what this is, talk to your chapter president.',
-      'Your chapter president sends the agreement through DocuSign.',
-      'When you have signed, check the box at the bottom of this step.',
-    ],
-    resource: { title: 'Volunteer Agreement', format: 'DocuSign form', availability: 'awaiting', note: 'The agreement itself is signed in DocuSign, not on this site.' },
+    id: 'chapter', unlocks: 'chapter', title: 'Find your chapter and advisor',
+    body: 'Open the Find a CYC Chapter tab and click on your chapter. Look for your Chapter Advisor and your chapter’s leaders. They are the people to go to when you have a question.',
+    cta: { label: 'Open Find a CYC Chapter', to: 'chapter' },
+    check: 'I found my chapter and advisor',
+  },
+  {
+    id: 'agreement', required: true, title: 'Sign your Volunteer Agreement',
+    body: 'Your chapter president sends the agreement through DocuSign. Sign it, then check the box below. If you have not received it, ask your chapter president to resend it.',
+    check: 'I signed my Volunteer Agreement',
   },
   {
     id: 'linkedin', unlocks: 'national', title: 'Add CYC to your LinkedIn',
-    body: 'Add Consult Your Community as a position in your LinkedIn profile. Use the CYC organization, not only "[Your school] at CYC". You can list both. This is how CYC knows who its alumni are, and how you can find them later. You do not need to post anything.',
-    resource: { title: 'How to find CYC alumni on LinkedIn', format: 'Directions', availability: 'awaiting', note: 'Step-by-step directions for filtering alumni by school and industry are coming from the national team.' },
+    body: 'Add Consult Your Community to your LinkedIn profile as a position, using the CYC organization page. You can also list your school’s chapter. This is how CYC keeps track of its alumni, and how you will find them later. You do not have to post anything.',
+    note: 'Directions for finding alumni on LinkedIn are coming from the national team.',
+    check: 'I added CYC to my LinkedIn',
   },
   {
-    id: 'dues', unlocks: 'dues', title: 'Pay your dues, if your chapter collects them',
-    body: 'Dues are paid online through the CYC donation page. Enter your name, email, and which chapter you are paying to. Your chapter sets its own amount.',
-    resource: { title: 'Financials: dues and reimbursements', format: 'Payment instructions', availability: 'proposed', note: 'Open the Financials tab for the payment link and steps.', link: 'dues' },
+    id: 'dues', unlocks: 'dues', title: 'Pay your chapter dues',
+    body: 'If your chapter collects dues, you pay them online. Your chapter decides the amount. Not sure if yours collects dues? Ask your chapter president.',
+    cta: { label: 'Open Financials', to: 'dues' },
+    check: 'I paid my dues, or my chapter does not collect them',
   },
   {
-    id: 'expectations', unlocks: 'expectations', title: 'Learn what is expected of you as a CYC member',
-    body: 'Being a volunteer means more than client work: attending general body meetings, showing up for presentations, replying to clients on time, and keeping client information confidential. Also find your chapter’s communication channels so you know where to ask questions.',
-    resource: { title: 'CYC Member Expectations', format: 'Guide', availability: 'proposed', note: 'Open Member Expectations for the full list, fundraising, and the impact dashboard.', link: 'expectations' },
+    id: 'expectations', unlocks: 'expectations', title: 'Read the member expectations',
+    body: 'This is what we ask of every volunteer: go to your chapter’s general body meetings, show up for presentations, answer clients quickly, and keep client information private.',
+    cta: { label: 'Open Member Expectations', to: 'expectations' },
+    check: 'I read the member expectations',
   },
   {
-    id: 'engagement', unlocks: 'engagement', title: 'Get ready for your first client engagement',
-    body: 'When you are assigned to a client, use the engagement guides and templates: start with the Analyst Training Guide, then prepare your first meeting with a kickoff agenda.',
-    resource: { title: 'Engagement Responsibilities', format: 'Training and templates', availability: 'proposed', note: 'Open Engagement Responsibilities for training by stage of an engagement and the toolkit.', link: 'engagement' },
+    id: 'engagement', unlocks: 'engagement', title: 'Get ready for your first client',
+    body: 'When you are assigned to a client, start with the Analyst Training Guide. Then use the kickoff agenda to plan your first meeting.',
+    cta: { label: 'Open Engagement Responsibilities', to: 'engagement' },
+    check: 'I looked through the engagement materials',
   },
 ]
 
@@ -142,10 +142,10 @@ export const STEPS = [
 export const LEADER_TASKS = [
   { id: 'l-advisor', title: 'Check in with your Chapter Advisor', note: 'Frequency to be confirmed by CYC.' },
   { id: 'l-congress', title: 'Participate in Congress calls', note: 'Call schedule to be provided by CYC.' },
-  { id: 'l-agreements', title: 'Make sure new Business Analysts have signed the Volunteer Agreement', note: 'Sent by DocuSign. Members confirm in the hub, but chapter presidents should check.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
-  { id: 'l-client', title: 'Have each new client sign the Service Agreement (and optional NDA)', note: 'Send it through DocuSign, then check this box once the client has signed.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
+  { id: 'l-agreements', title: 'Make sure new Business Analysts have signed the Volunteer Agreement', note: 'Members check this off themselves in the hub, so it is worth confirming with them.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
+  { id: 'l-client', title: 'Have each new client sign the Service Agreement (and optional NDA)', note: 'Send it through DocuSign. Check this box once the client has signed.', link: { label: 'DocuSign guide for chapter presidents', url: DOCUSIGN_GUIDE_URL } },
   { id: 'l-deliverables', title: 'Submit engagement deliverables', note: 'Submission method and deadlines to be confirmed.' },
-  { id: 'l-report', title: 'Complete the chapter data report', note: 'Use the form below once its questions are confirmed.' },
+  { id: 'l-report', title: 'Complete the chapter data report', note: 'Use the form below once the questions are final.' },
 ]
 
 export const REPORT_FIELDS = [
@@ -165,18 +165,18 @@ export const TRAINING_TOPICS = [
 ]
 
 export const TRAINING = [
-  { id: 't1', topic: 'orientation', title: 'Official Analyst Training Guide and Handbook', description: 'The core reference for Business Analysts. Will be linked directly from the shared CYC Drive.', format: 'Handbook (PDF)', availability: 'awaiting' },
-  { id: 't2', topic: 'orientation', title: 'How chapters and national work together', description: 'Explains where national guidance ends and chapter-specific practices begin.', format: 'Guide', availability: 'proposed' },
-  { id: 't3', topic: 'fundamentals', title: 'Defining the client’s problem', description: 'Techniques for moving from a broad request (“we need more customers”) to a specific, answerable question.', format: 'Workshop recording', availability: 'awaiting' },
-  { id: 't4', topic: 'fundamentals', title: 'Scoping an engagement', description: 'How to set goals, deliverables, and boundaries a small team can realistically meet.', format: 'Guide with template', availability: 'proposed' },
-  { id: 't5', topic: 'research', title: 'Market and competitor research basics', description: 'Where to find reliable local market information and how to compare competitors fairly.', format: 'Slide deck', availability: 'awaiting' },
-  { id: 't6', topic: 'research', title: 'Making sense of small-business data', description: 'Reading simple financials, sales trends, and customer feedback without over-claiming.', format: 'Worksheet', availability: 'proposed' },
-  { id: 't7', topic: 'communication', title: 'Running a client interview', description: 'Preparing questions, listening actively, and documenting what you learned.', format: 'Video or guide', availability: 'awaiting' },
-  { id: 't8', topic: 'communication', title: 'Professional email and meeting etiquette', description: 'Setting expectations, following up, and keeping clients informed between meetings.', format: 'Guide', availability: 'proposed' },
-  { id: 't9', topic: 'presentations', title: 'Structuring recommendations', description: 'Leading with the answer, supporting it with evidence, and prioritizing next steps.', format: 'Slide deck', availability: 'awaiting' },
-  { id: 't10', topic: 'presentations', title: 'Presenting to a business owner', description: 'Plain-language delivery tips and how to handle questions and pushback.', format: 'Workshop recording', availability: 'awaiting' },
-  { id: 't11', topic: 'handoff', title: 'Planning for implementation', description: 'Turning recommendations into a step-by-step plan the owner can follow after the engagement ends.', format: 'Guide with template', availability: 'proposed' },
-  { id: 't12', topic: 'handoff', title: 'Closing an engagement well', description: 'Final deliverables, feedback, and how to hand work back to your chapter.', format: 'Checklist', availability: 'proposed' },
+  { id: 't1', topic: 'orientation', title: 'Official Analyst Training Guide and Handbook', description: 'The main reference for Business Analysts. It will link to the shared CYC Drive.', format: 'Handbook (PDF)', availability: 'awaiting' },
+  { id: 't2', topic: 'orientation', title: 'How chapters and national work together', description: 'Where national guidance stops and your chapter’s own way of doing things starts.', format: 'Guide', availability: 'proposed' },
+  { id: 't3', topic: 'fundamentals', title: 'Defining the client’s problem', description: 'How to turn a broad request like “we need more customers” into a question you can actually answer.', format: 'Workshop recording', availability: 'awaiting' },
+  { id: 't4', topic: 'fundamentals', title: 'Scoping an engagement', description: 'How to set goals, deliverables, and limits that a small student team can actually meet.', format: 'Guide with template', availability: 'proposed' },
+  { id: 't5', topic: 'research', title: 'Market and competitor research basics', description: 'Where to find good local market information and how to compare competitors fairly.', format: 'Slide deck', availability: 'awaiting' },
+  { id: 't6', topic: 'research', title: 'Making sense of small-business data', description: 'How to read simple financials, sales trends, and customer feedback without overstating what they show.', format: 'Worksheet', availability: 'proposed' },
+  { id: 't7', topic: 'communication', title: 'Running a client interview', description: 'How to prepare questions, listen well, and write up what you learned.', format: 'Video or guide', availability: 'awaiting' },
+  { id: 't8', topic: 'communication', title: 'Professional email and meeting etiquette', description: 'Setting expectations, following up, and keeping clients in the loop between meetings.', format: 'Guide', availability: 'proposed' },
+  { id: 't9', topic: 'presentations', title: 'Structuring recommendations', description: 'Lead with the answer, back it up, and put the next steps in order.', format: 'Slide deck', availability: 'awaiting' },
+  { id: 't10', topic: 'presentations', title: 'Presenting to a business owner', description: 'Tips for speaking plainly, and how to handle questions and pushback.', format: 'Workshop recording', availability: 'awaiting' },
+  { id: 't11', topic: 'handoff', title: 'Planning for implementation', description: 'How to turn your recommendations into a plan the owner can follow after you are done.', format: 'Guide with template', availability: 'proposed' },
+  { id: 't12', topic: 'handoff', title: 'Closing an engagement well', description: 'Final deliverables, feedback, and handing the work back to your chapter.', format: 'Checklist', availability: 'proposed' },
 ]
 
 export const RESOURCE_TOPICS = ['Handbooks & guides', 'Kickoff & scoping', 'Research & analysis', 'Client communication', 'Presentations', 'Planning & handoff', 'Chapter leadership']
@@ -185,70 +185,70 @@ export const RESOURCE_FORMATS = ['Handbook (PDF)', 'Template', 'Framework', 'Gui
 export const RESOURCES = [
   {
     id: 'r0', title: 'Official Analyst Training Guide and Handbook', topic: 'Handbooks & guides', format: 'Handbook (PDF)', availability: 'awaiting', audience: 'all', featured: true, url: null,
-    purpose: 'The core reference for Business Analysts, covering how CYC engagements work from start to finish.',
-    use: 'Read it during onboarding and return to it when starting a new engagement phase.',
-    outline: ['Document to be linked from the shared CYC Google Drive once the current version is confirmed.'],
+    purpose: 'The main reference for Business Analysts. It walks through how a CYC engagement works from start to finish.',
+    use: 'Read it when you join, and come back to it at each new stage of an engagement.',
+    outline: ['Will be linked from the shared CYC Google Drive once the current version is confirmed.'],
   },
   {
     id: 'r1', title: 'Client kickoff agenda', topic: 'Kickoff & scoping', format: 'Template', availability: 'proposed', audience: 'all', featured: true, url: null,
-    purpose: 'Gives your team a consistent structure for the first meeting with a small business owner so goals, roles, and expectations are aligned from day one.',
-    use: 'Adapt before the meeting and share it with the client a day ahead. Use it to keep the conversation focused on the owner’s priorities rather than your own assumptions.',
+    purpose: 'A simple outline for your first meeting with a business owner, so everyone agrees on goals and roles from the start.',
+    use: 'Adjust it before the meeting and send it to the client a day ahead. It keeps the conversation on what the owner cares about.',
     outline: ['Introductions and roles', 'Owner’s story and goals', 'What success looks like', 'Constraints: time, budget, data access', 'Communication plan and next steps'],
   },
   {
     id: 'r2', title: 'Scope of work template', topic: 'Kickoff & scoping', format: 'Template', availability: 'awaiting', audience: 'all', url: null,
-    purpose: 'Documents what your team will and will not deliver so everyone shares the same understanding of the engagement.',
-    use: 'Draft it after the kickoff meeting, review it with your chapter leadership, then confirm it with the client. Revisit it if the project drifts.',
+    purpose: 'Writes down what your team will and will not deliver, so nobody is surprised later.',
+    use: 'Draft it after the kickoff meeting, go over it with your chapter leadership, then confirm it with the client. Look at it again if the project starts to drift.',
     outline: ['Project background', 'Objectives', 'Deliverables and timeline', 'Out of scope', 'Client responsibilities'],
   },
   {
     id: 'r3', title: 'Research plan', topic: 'Research & analysis', format: 'Template', availability: 'proposed', audience: 'all', url: null,
-    purpose: 'Helps your team decide which questions need answers, where the evidence will come from, and who is responsible for each piece.',
-    use: 'Complete it in your first week of an engagement, then update it as you learn. It keeps research tied to the client’s decision.',
+    purpose: 'Helps your team decide what you need to find out, where the answers will come from, and who is doing what.',
+    use: 'Fill it in during your first week, then update it as you learn more. It keeps your research tied to what the client has to decide.',
     outline: ['Key questions', 'Sources (interviews, public data, client records)', 'Method and owner', 'Risks and gaps', 'Due dates'],
   },
   {
     id: 'r4', title: 'Competitor analysis framework', topic: 'Research & analysis', format: 'Framework', availability: 'awaiting', audience: 'all', url: null,
-    purpose: 'Offers a simple way to compare a client with nearby alternatives on offering, pricing, customer experience, and positioning.',
-    use: 'Pick three to five relevant competitors, fill in observable facts only, and translate patterns into opportunities for the client.',
+    purpose: 'A simple way to compare your client with nearby competitors on what they offer, price, customer experience, and positioning.',
+    use: 'Pick three to five competitors, stick to facts you can see, and look for opportunities the client could act on.',
     outline: ['Competitor list and selection rationale', 'Offering and price comparison', 'Customer experience notes', 'Strengths and gaps', 'Implications for the client'],
   },
   {
     id: 'r5', title: 'Interview guide', topic: 'Client communication', format: 'Guide', availability: 'proposed', audience: 'all', url: null,
-    purpose: 'Prepares you to ask open, respectful questions of owners, staff, and customers and to capture what you hear accurately.',
-    use: 'Choose questions that match your research plan, share the topics ahead of time, and write up notes within 24 hours.',
+    purpose: 'Helps you ask owners, staff, and customers good open questions and write down what they say accurately.',
+    use: 'Pick questions that fit your research plan, share the topics ahead of time, and write up your notes within 24 hours.',
     outline: ['Opening and consent to take notes', 'Warm-up questions', 'Core questions by theme', 'Closing and follow-up', 'Note-taking template'],
   },
   {
     id: 'r6', title: 'Project timeline', topic: 'Planning & handoff', format: 'Template', availability: 'awaiting', audience: 'all', url: null,
-    purpose: 'Lays out milestones and check-ins so the team and client can see progress and spot delays early.',
-    use: 'Build it backward from the final presentation date, leaving buffer for client reviews and academic schedules.',
+    purpose: 'Lays out milestones and check-ins so you and the client can see progress and catch delays early.',
+    use: 'Work backward from the final presentation date, and leave room for client reviews and exams.',
     outline: ['Key milestones', 'Weekly check-ins', 'Dependencies on the client', 'Review points with your chapter leadership', 'Final presentation and handoff'],
   },
   {
     id: 'r7', title: 'Presentation template', topic: 'Presentations', format: 'Template', availability: 'proposed', audience: 'all', featured: true, url: null,
-    purpose: 'Provides a clear structure for presenting findings and recommendations to a business owner in plain language.',
-    use: 'Start with a one-slide summary of the answer, then support it. Keep supporting analysis in an appendix.',
+    purpose: 'A clear layout for presenting your findings and recommendations to a business owner in plain language.',
+    use: 'Open with a one-slide summary of your answer, then back it up. Put the extra analysis in an appendix.',
     outline: ['Executive summary', 'What we heard and found', 'Recommendations in priority order', 'Next steps for the owner', 'Appendix'],
   },
   {
     id: 'r8', title: 'Client handoff checklist', topic: 'Planning & handoff', format: 'Checklist', availability: 'awaiting', audience: 'all', url: null,
-    purpose: 'Ensures the client leaves with everything needed to act on recommendations and that your chapter can close the engagement cleanly.',
-    use: 'Review it in the final week and confirm each item with the client and your chapter leadership.',
+    purpose: 'Makes sure the client leaves with everything they need to act on your recommendations, and that your chapter can close out the engagement.',
+    use: 'Go through it in your last week and confirm each item with the client and your chapter leadership.',
     outline: ['Final deliverables shared', 'Files and access returned', 'Implementation plan reviewed', 'Client feedback collected', 'Engagement recorded with your chapter'],
   },
   {
     id: 'r9', title: 'CYC New Chapter Guidebook', topic: 'Chapter leadership', format: 'Guide', availability: 'awaiting', audience: 'leader', url: null,
-    purpose: 'Helps new and growing chapters set up their board, recruit members, and run engagements.',
-    use: 'Review with your Chapter Advisor. Many links in the current guidebook are out of date, so it needs updating before it is linked here.',
-    outline: ['Document to be updated and linked from the shared CYC Google Drive.'],
+    purpose: 'Helps new chapters set up their board, recruit members, and run engagements.',
+    use: 'Go through it with your Chapter Advisor. Many links in the current guidebook are out of date, so it needs an update before we link it here.',
+    outline: ['Will be updated and linked from the shared CYC Google Drive.'],
   },
   {
     id: 'r10', title: 'CYC Resources', topic: 'Handbooks & guides', format: 'Spreadsheet', availability: 'available', audience: 'all', featured: true,
     url: 'https://docs.google.com/spreadsheets/d/1SzUTrTEBMEhOJsDFUZqvrspwtVRoPU8XNr0-5p2XdG0/edit?gid=0#gid=0',
-    purpose: 'A shared spreadsheet of CYC resources, available to all members.',
-    use: 'Browse it for links and materials. Some entries may be out of date while existing resources are reviewed, so tell us through Help if something is broken.',
-    outline: ['Opens in Google Sheets in a new tab', 'Contents are being reviewed: keep, update, or recreate'],
+    purpose: 'A shared spreadsheet of CYC resources for all members.',
+    use: 'Browse it for links and materials. Some entries may be out of date while we review them. If something is broken, let us know on the Help page.',
+    outline: ['Opens in Google Sheets in a new tab', 'We are reviewing the contents: keep, update, or rewrite'],
   },
 ]
 
@@ -282,37 +282,37 @@ export function calendarEvents(year, month) {
 }
 
 export const OPPORTUNITIES = [
-  { id: 'ntf', title: 'National Task Force (NTF)', text: 'Applications open once or twice a year. When they are open, you will see an announcement when you sign in.', note: 'Dates and how to apply to be announced.' },
-  { id: 'ops', title: 'National ops team and leadership roles', text: 'Help out on the national ops team. These roles usually start with reaching out to the national team.', note: 'Email info@consultyourcommunity.org to ask about getting involved.' },
+  { id: 'ntf', title: 'National Task Force (NTF)', text: 'Applications open once or twice a year. When they do, you will see an announcement when you sign in.', note: 'Dates and how to apply will be announced.' },
+  { id: 'ops', title: 'National ops team and leadership roles', text: 'You can help on the national ops team. To get started, reach out to the national team.', note: 'Email info@consultyourcommunity.org to ask how to get involved.' },
 ]
 
 // Shown once when someone enters the hub. `active: false` hides it. Sample text only.
 export const ANNOUNCEMENT = {
   active: true,
   title: 'Sample announcement: NTF applications',
-  text: 'This is an example of the pop-up members would see when something time-sensitive opens, such as National Task Force applications. Real dates and links would be added by the national team.',
+  text: 'This is a sample of the pop-up members see when something time-sensitive opens, like National Task Force applications. The national team will add the real dates and links.',
 }
 
 /* ───────── Member Expectations ───────── */
 // Draft wording. Final wording is being written (Koushik, with national review).
 export const EXPECTATIONS = [
-  { id: 'gbm', title: 'Attend your general body meetings', text: 'Show up to all of your chapter’s general body meetings. They are how your chapter stays connected and shares what is going on.' },
-  { id: 'presentations', title: 'Be there for midterm and final presentations', text: 'Midterm and final presentations happen in every chapter. Plan for them and support your teammates.' },
-  { id: 'reply', title: 'Reply to your client on time', text: 'Clients are small business owners with busy days. Responding promptly is one of the biggest things they notice.' },
-  { id: 'confidential', title: 'Be professional and protect client information', text: 'Keep what clients share with you private and communicate respectfully.' },
+  { id: 'gbm', title: 'Attend your general body meetings', text: 'Go to all of your chapter’s general body meetings. It is how your chapter stays connected and finds out what is going on.' },
+  { id: 'presentations', title: 'Be there for midterm and final presentations', text: 'Every chapter holds midterm and final presentations. Put them on your calendar and support your teammates.' },
+  { id: 'reply', title: 'Reply to your client on time', text: 'Clients are small business owners with busy days. Writing back quickly is one of the things they notice most.' },
+  { id: 'confidential', title: 'Be professional and protect client information', text: 'Keep what clients tell you private, and be respectful in how you communicate.' },
 ]
 
 export const FUNDRAISING_IDEAS = [
-  { id: 'indiv', title: 'Set up an individual fundraising page', text: 'Think of it as a personal donating profile, connected to a shared campaign. Use it for any fundraising you do. Please do not Venmo national directly anymore.' },
-  { id: 'chip', title: 'Restaurant fundraising nights', text: 'Some chapters have held fundraising nights, such as at Chipotle, where a share of sales goes to national. Ask your chapter leadership or national how to set one up.' },
+  { id: 'indiv', title: 'Set up an individual fundraising page', text: 'It works like a personal donation page that connects to a shared campaign. Use it for any fundraising you do. Please do not Venmo national directly anymore.' },
+  { id: 'chip', title: 'Restaurant fundraising nights', text: 'Some chapters have held fundraising nights, like at Chipotle, where part of the sales goes to national. Ask your chapter leadership or national how to set one up.' },
 ]
 
 export const IMPACT = {
   steps: [
-    'National sends clients a survey at the beginning, middle, and end of each engagement.',
+    'National sends clients a survey at the start, middle, and end of each engagement.',
     'The only thing your chapter fills in is the client’s email address.',
-    'Clients share numbers and written feedback. Together they feed CYC’s impact report.',
-    'Any member can open the dashboard to see how their chapter has done over time.',
+    'Clients give numbers and written feedback, which go into CYC’s impact report.',
+    'Any member can open the dashboard to see how their chapter is doing over time.',
   ],
 }
 
@@ -379,33 +379,33 @@ export const FINANCIALS = {
   ],
 
   faqs: [
-    { q: 'Do all members pay dues?', a: 'Dues are set by each chapter, so the answer depends on your chapter. Ask your chapter leadership.' },
+    { q: 'Do all members pay dues?', a: 'It depends on your chapter, since each one sets its own dues. Ask your chapter leadership.' },
     { q: 'How do I pay?', a: 'Use the CYC donation page and choose your chapter. Please do not Venmo national directly.' },
-    { q: 'Is there help if dues are a hardship?', a: 'Ask your chapter leadership. Whether a hardship process exists is decided by your chapter.' },
+    { q: 'Is there help if dues are a hardship?', a: 'Ask your chapter leadership. Each chapter decides whether it has a hardship option.' },
   ],
 }
 
 /* ───────── Social ───────── */
 export const SOCIAL = {
   accounts: [
-    { platform: 'LinkedIn', use: 'Professional updates, volunteer recognition, and engagement stories.' },
+    { platform: 'LinkedIn', use: 'Professional updates, shout-outs to volunteers, and engagement stories.' },
     { platform: 'Instagram', use: 'Photos and short stories from chapter events and client work.' },
-    { platform: 'Newsletter', use: 'Highlights and updates from across CYC.' },
+    { platform: 'Newsletter', use: 'News and highlights from across CYC.' },
   ].map((a) => ({ ...a, handle: '[Official link — to be added]' })),
   shareTips: [
     'Photos and short videos from events, meetings, and engagements.',
-    'A caption saying who is in it, when, and where.',
-    'Permission from everyone shown, including clients.',
+    'A caption with who is in it, when, and where.',
+    'Permission from everyone in the photo, including clients.',
     'Nothing confidential about a client.',
   ],
 }
 
 export const FAQS = [
-  { q: 'How do I find my chapter?', a: 'Open Find a CYC Chapter and use the map or search by chapter or school name. Selecting a chapter shows its website, advisor, leadership, and resources once they have been verified.' },
-  { q: 'Where can I find training?', a: 'Member Expectations explains what is expected of every volunteer. Engagement Responsibilities has training and templates for working with a client.' },
+  { q: 'How do I find my chapter?', a: 'Open Find a CYC Chapter and use the map or search by chapter or school name. Click your chapter to see its website, advisor, and leaders once they are confirmed.' },
+  { q: 'Where can I find training?', a: 'Member Expectations covers what we ask of every volunteer. Engagement Responsibilities has training and templates for client work.' },
   { q: 'I did not receive my Volunteer Agreement. What should I do?', a: 'Your chapter president sends it by DocuSign. Ask them to resend it.' },
   { q: 'How do I get involved with nationals?', a: 'Watch for announcements when you sign in, check the National Opportunities calendar, or email info@consultyourcommunity.org.' },
-  { q: 'How do I report a broken resource?', a: 'Use the contact form on this page and choose “Broken resource.” Include the resource name and what you saw.' },
+  { q: 'How do I report a broken resource?', a: 'Use the contact form on this page and choose “Broken resource.” Tell us which resource it was and what went wrong.' },
 ]
 
 export const SUPPORT_TOPICS = ['Access question', 'Finding my chapter', 'Locating training', 'Broken resource', 'Other']
@@ -414,7 +414,7 @@ export const ROLES = ['Student volunteer', 'Chapter leadership', 'Alumni or advi
 // Posting guidelines (proposed). Shown to all members under Member Expectations.
 export const POSTING_GUIDELINES = [
   'Get a client’s permission before posting about them, their business, or their photos.',
-  'Never share confidential client information, financials, or unfinished recommendations.',
-  'Tag your chapter and the national account where appropriate, and keep posts positive and professional.',
-  'Do not speak for CYC on policy or funding; direct questions to your chapter leadership.',
+  'Never share confidential client information, financials, or recommendations that are not final.',
+  'Tag your chapter and the national account when it makes sense, and keep your posts positive and professional.',
+  'Do not speak for CYC on policy or funding. Send those questions to your chapter leadership.',
 ]
